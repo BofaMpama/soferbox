@@ -450,8 +450,7 @@
 	flex: 1;
 }
 
-.poem-row-copy p,
-.related-copy > span {
+.poem-row-copy p {
 	overflow: hidden;
 	margin: 0.2rem 0 0;
 	color: rgba(24, 43, 48, 0.7);
@@ -1321,11 +1320,15 @@
 
 .related-list {
 	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	min-width: 0;
 	gap: 0.7rem;
 }
 
 .related-list a {
 	display: flex;
+	min-width: 0;
+	max-width: 100%;
 	justify-content: space-between;
 	align-items: center;
 	gap: 1rem;
@@ -1347,7 +1350,21 @@
 
 .related-copy > span {
 	max-width: 100%;
+	margin-top: 0.3rem;
+	color: rgba(24, 43, 48, 0.75);
+	font-size: 0.9rem;
+	white-space: normal;
+	overflow-wrap: anywhere;
 }
+.related-copy strong { overflow-wrap: anywhere; }
+.related-list a > span[aria-hidden] { flex: 0 0 auto; }
+.related-section { min-width: 0; max-width: 100%; }
+.article-shell { min-width: 0; max-width: calc(100% - 2.5rem); }
+.article-shell h1 { overflow-wrap: anywhere; }
+.article-neighbors a { min-width: 0; overflow-wrap: anywhere; }
+.comment-form, .comment-list { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.comment-form input, .comment-form textarea { min-width: 0; }
+.comment-meta strong { overflow-wrap: anywhere; min-width: 0; }
 
 .comments-section {
 	margin-top: 3.5rem;

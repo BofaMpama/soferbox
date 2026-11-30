@@ -59,7 +59,7 @@ export const load: PageServerLoad = async ({ params, url, setHeaders }) => {
 		content_type: contentType,
 		order: ['-sys.createdAt'],
 		'fields.slug[ne]': params.slug,
-		limit: 4
+		limit: 6
 	})).then((related) => related.ok ? related.data.items.map((entry) => ({
 		title: entry.fields.title as string,
 		slug: entry.fields.slug as string,
@@ -79,6 +79,15 @@ export const load: PageServerLoad = async ({ params, url, setHeaders }) => {
 			title: entry.fields.title as string, slug: entry.fields.slug as string
 		}) : null;
 		return { older: toLink(older.ok ? older.data.items[0] : undefined), newer: toLink(newer.ok ? newer.data.items[0] : undefined) };
+	});
+	const navigation = Promise.all([adjacent, relatedItems]).then(([neighbors, recommendations]) => {
+		const seen = new Set([params.slug, neighbors.older?.slug, neighbors.newer?.slug]);
+		const related = recommendations.filter((entry) => {
+			if (!entry.slug || seen.has(entry.slug)) return false;
+			seen.add(entry.slug);
+			return true;
+		}).slice(0, 4);
+		return { ...neighbors, related };
 	});
 	setHeaders({ 'cache-control': 'public, max-age=0, s-maxage=60, stale-while-revalidate=300' });
 
@@ -141,7 +150,6 @@ export const load: PageServerLoad = async ({ params, url, setHeaders }) => {
 			publishedDate: item.sys.createdAt,
 			excerpt: getWritingPreview(params.category, item.fields.excerpt, body)
 		},
-		relatedItems,
-		adjacent
+		navigation
 	};
 };

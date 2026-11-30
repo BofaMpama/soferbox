@@ -28,6 +28,8 @@
 
 <style>
 	.site-footer {
+		width: 100%;
+		min-width: 0;
 		padding: 3rem clamp(1.25rem, 9vw, 9rem) 1.5rem;
 		background: var(--ink);
 		color: var(--paper);
@@ -54,6 +56,8 @@
 	}
 
 	.footer-top p {
+		min-width: 0;
+		overflow-wrap: anywhere;
 		margin: 0 0 0.6rem;
 		color: rgba(242, 238, 223, 0.68);
 	}
@@ -77,6 +81,9 @@
 	}
 
 	.footer-bottom a {
+		max-width: 100%;
+		min-width: 0;
+		overflow-wrap: anywhere;
 		color: var(--paper);
 		text-decoration: none;
 	}

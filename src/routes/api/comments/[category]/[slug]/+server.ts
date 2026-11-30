@@ -7,8 +7,8 @@ const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const maxRequestLength = 5000;
 
 function getSupabaseConfig() {
-	const supabaseUrl = env.SUPABASE_URL?.replace(/\/+$/, '');
-	const secretKey = env.SUPABASE_SECRET_KEY;
+	const supabaseUrl = env.SUPABASE_URL?.trim().replace(/\/+$/, '');
+	const secretKey = env.SUPABASE_SECRET_KEY?.trim() || env.SUPABASE_SERVICE_ROLE_KEY?.trim();
 
 	if (!supabaseUrl || !secretKey) {
 		console.error('Comments are not configured. Set SUPABASE_URL and SUPABASE_SECRET_KEY.');
@@ -34,10 +34,20 @@ function isValidArticle(category: string, slug: string) {
 }
 
 function getHeaders(secretKey: string) {
-	return {
-		apikey: secretKey,
-		'content-type': 'application/json'
-	};
+	const headers: Record<string, string> = { apikey: secretKey, 'content-type': 'application/json' };
+	// New opaque secret keys belong only in apikey; legacy JWT service-role keys also need a bearer header.
+	if (secretKey.split('.').length === 3) headers.authorization = `Bearer ${secretKey}`;
+	return headers;
+}
+
+async function logDatabaseFailure(operation: string, response: Response) {
+	// Keep credentials, URLs, comment text and database error details out of logs.
+	let code = 'unknown';
+	try {
+		const payload = await response.json();
+		if (typeof payload?.code === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(payload.code)) code = payload.code;
+	} catch { /* Non-JSON response. */ }
+	console.error(`[comments] ${operation}: HTTP ${response.status}, code ${code}`);
 }
 
 function unavailable() {
@@ -73,13 +83,13 @@ export const GET: RequestHandler = async ({ params, fetch }) => {
 			cache: 'no-store'
 		});
 		if (!response.ok) {
-			console.error(`Comments read failed with status ${response.status}.`);
+			await logDatabaseFailure('read', response);
 			return unavailable();
 		}
 
 		return json(await response.json(), { headers: { 'cache-control': 'no-store' } });
 	} catch (cause) {
-		console.error('Comments read request failed:', cause);
+		console.error('[comments] Read request failed:', cause instanceof Error ? cause.name : 'unknown');
 		return unavailable();
 	}
 };
@@ -142,7 +152,7 @@ export const POST: RequestHandler = async ({ params, request, url, fetch, getCli
 			const limit = await fetch(`${config.supabaseUrl}/rest/v1/rpc/consume_comment_attempt`, {
 				method: 'POST', headers: getHeaders(config.secretKey), body: JSON.stringify({ p_fingerprint: fingerprint })
 			});
-			if (!limit.ok) return unavailable();
+			if (!limit.ok) { await logDatabaseFailure('rate limit', limit); return unavailable(); }
 			if (await limit.json() !== true) return json({ error: 'Too many comments. Please try again in a few minutes.' }, { status: 429, headers: { 'retry-after': '600', 'cache-control': 'no-store' } });
 		}
 		const response = await fetch(`${config.supabaseUrl}/rest/v1/comments`, {
@@ -160,11 +170,11 @@ export const POST: RequestHandler = async ({ params, request, url, fetch, getCli
 			})
 		});
 		if (!response.ok) {
-			console.error(`Comment submission failed with status ${response.status}.`);
+			await logDatabaseFailure('insert', response);
 			return unavailable();
 		}
 	} catch (cause) {
-		console.error('Comment submission request failed:', cause);
+		console.error('[comments] Submission request failed:', cause instanceof Error ? cause.name : 'unknown');
 		return unavailable();
 	}
 

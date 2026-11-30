@@ -207,22 +207,20 @@
 			<Comments category={data.category} slug={article.slug} />
 		{/key}
 
-		{#await data.adjacent then adjacent}
-			{#if adjacent.older || adjacent.newer}
+		{#await data.navigation then navigation}
+			{#if navigation.older || navigation.newer}
 				<nav class="article-neighbors" aria-label="Previous and next writings">
-					{#if adjacent.older}<a href={`/writings/${data.category}/${adjacent.older.slug}`}><span>← Older writing</span><strong>{adjacent.older.title}</strong></a>{/if}
-					{#if adjacent.newer}<a href={`/writings/${data.category}/${adjacent.newer.slug}`}><span>Newer writing →</span><strong>{adjacent.newer.title}</strong></a>{/if}
+					{#if navigation.older}<a href={`/writings/${data.category}/${navigation.older.slug}`}><span>← Older writing</span><strong>{navigation.older.title}</strong></a>{/if}
+					{#if navigation.newer}<a href={`/writings/${data.category}/${navigation.newer.slug}`}><span>Newer writing →</span><strong>{navigation.newer.title}</strong></a>{/if}
 				</nav>
 			{/if}
-		{/await}
 
-		{#await data.relatedItems then relatedItems}
-		{#if relatedItems.length}
+		{#if navigation.related.length}
 			<section class="related-section">
 				<h2>More from this shelf</h2>
 
 				<div class="related-list">
-					{#each relatedItems as item (item.slug)}
+					{#each navigation.related as item (item.slug)}
 						<a href={`/writings/${data.category}/${item.slug}`}>
 							<div class="related-copy">
 								<strong>{item.title}</strong>

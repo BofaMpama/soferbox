@@ -61,3 +61,7 @@ The canonical public origin is set in `src/lib/site.ts`. Update that file and `s
 ### Optional database-backed comment throttling
 
 Before enabling it, run `supabase/comment-rate-limit.sql` in Supabase, configure a strong random server-only `COMMENT_RATE_LIMIT_SECRET` on the deployment, and schedule the documented expired-record deletion. This allows five submissions per ten minutes per pseudonymous fingerprint, shared across serverless instances. With no secret, the existing moderation and honeypot remain active; throttling is not enabled. Test on a preview database first. Never expose the secret or grant the rate-limit table to public roles.
+
+## Diagnosing unavailable comments
+
+Check the deployed `/api/comments/poems/hero` endpoint in a browser. An empty array is a healthy response when no comments have been approved. For a 503, open the Vercel function logs and look for the `[comments]` operation, HTTP status and safe database error code. Confirm the project URL and private `SUPABASE_SECRET_KEY` (or legacy `SUPABASE_SERVICE_ROLE_KEY`) are set for the correct Vercel environment, then confirm the comments migration has been applied and the table is exposed to the Data API with service-role grants. Never expose credentials in browser code or screenshots. If throttling is enabled, confirm its RPC migration and grants separately. Redeploy after environment variable updates.

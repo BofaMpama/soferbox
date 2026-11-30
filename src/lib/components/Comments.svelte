@@ -38,6 +38,7 @@
 
 	async function submitComment(event: SubmitEvent) {
 		event.preventDefault();
+		if (submitting || loading || loadError) return;
 		submitting = true;
 		submitError = '';
 		submitMessage = '';
@@ -73,15 +74,15 @@
 
 <section class="comments-section" aria-labelledby="comments-heading">
 	<h2 id="comments-heading">Join the conversation</h2>
-	<p class="comments-intro">Leave a note. Comments are reviewed before they appear.</p>
+	<p class="comments-intro">Leave a note using a display name. Comments are reviewed before they appear publicly. Please do not include private contact details.</p>
 
 	<form class="comment-form" onsubmit={submitComment}>
-		<label for="comment-name">Your name</label>
+		<label for="comment-name">Display name</label>
 		<input
 			id="comment-name"
 			bind:value={name}
 			name="name"
-			autocomplete="name"
+			autocomplete="off"
 			maxlength="60"
 			required
 		/>
@@ -101,8 +102,8 @@
 			/>
 		</div>
 
-		<button class="comment-submit" type="submit" disabled={submitting}>
-			{submitting ? 'Sending…' : 'Submit comment'}
+		<button class="comment-submit" type="submit" disabled={submitting || loading || Boolean(loadError)}>
+			{submitting ? 'Sending…' : loading ? 'Checking availability…' : loadError ? 'Comments unavailable' : 'Submit comment'}
 		</button>
 		{#if submitMessage}<p class="comment-feedback" role="status">{submitMessage}</p>{/if}
 		{#if submitError}<p class="comment-feedback comment-error" role="alert">{submitError}</p>{/if}
