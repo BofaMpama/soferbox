@@ -1,6 +1,9 @@
 <script lang="ts">
 	import '$lib/css/homepage.css';
 	import { onMount } from 'svelte';
+	import { page } from '$app/state';
+	import { goto } from '$app/navigation';
+	import { readSaved, writingKey } from '$lib/bookmarks';
 	import { optimizedImage } from '$lib/utils/images';
 
 	type WritingItem = {
@@ -9,6 +12,7 @@
 		slug: string;
 		publishedDate: string;
 		excerpt: string;
+		themes: string[];
 		category: string;
 		coverImage: { url: string; alt: string; width?: number; height?: number } | null;
 	};
@@ -16,14 +20,37 @@
 	let {
 		items,
 		initialCategory = '',
-		showCategoryFilter = false
+		showCategoryFilter = false,
+		fullSearch = ''
 	}: {
 		items: WritingItem[];
 		initialCategory?: string;
 		showCategoryFilter?: boolean;
+		fullSearch?: string;
 	} = $props();
 
 	let searchTerm = $state('');
+	let selectedTheme = $state<string | null>(null);
+	let savedOnly = $state(false);
+	let savedKeys = $state<string[]>([]);
+	let themeFromUrl = $derived(page.url.searchParams.get('theme') ?? '');
+	let theme = $derived(selectedTheme ?? themeFromUrl);
+	let themes = $derived([...new Set([...items.flatMap(item => item.themes), ...(themeFromUrl ? [themeFromUrl] : [])])].sort((a,b) => a.localeCompare(b)));
+	function refreshSaved() { savedKeys = readSaved().map(writingKey); }
+	function selectTheme(value: string) {
+		selectedTheme = value; limit = 12;
+		if (themeFromUrl || value) {
+			const next = new URL(page.url); next.searchParams.delete('theme');
+			if (value) next.searchParams.set('theme', value);
+			void goto(next, { keepFocus: true, noScroll: true, replaceState: true });
+		}
+	}
+	function randomWriting() {
+		if (!visibleItems.length) return;
+		const item = visibleItems[Math.floor(Math.random() * visibleItems.length)];
+		void goto(`/writings/${item.category}/${item.slug}`);
+	}
+	onMount(refreshSaved);
 	let selectedCategory = $state('');
 	let sortOrder = $state('newest');
 	let limit = $state(12);
@@ -44,7 +71,7 @@
 		const state = JSON.stringify({ searchTerm, selectedCategory, sortOrder, limit });
 		if (restored) { try { sessionStorage.setItem(storageKey, state); } catch { /* Storage is optional. */ } }
 	});
-	function resetFilters() { searchTerm = ''; selectedCategory = ''; sortOrder = 'newest'; limit = 12; }
+	function resetFilters() { searchTerm = ''; selectedCategory = ''; sortOrder = 'newest'; savedOnly = false; selectTheme(''); limit = 12; }
 
 	const categoryNames: Record<string, string> = {
 		poems: 'Poems',
@@ -56,6 +83,8 @@
 		const query = searchTerm.trim().toLocaleLowerCase();
 		return items
 			.filter((item) => !activeCategory || item.category === activeCategory)
+			.filter(item => !theme || item.themes.includes(theme))
+			.filter(item => !savedOnly || savedKeys.includes(writingKey(item)))
 			.filter(
 				(item) => !query || `${item.title} ${item.excerpt}`.toLocaleLowerCase().includes(query)
 			)
@@ -68,6 +97,13 @@
 	});
 </script>
 
+<svelte:window onstorage={refreshSaved} />
+<form class="full-search" method="GET" action={page.url.pathname}>
+	{#if theme}<input type="hidden" name="theme" value={theme} />{/if}
+	<label for="full-search-query">Search within the writings</label>
+	<div><input id="full-search-query" name="q" type="search" value={fullSearch} placeholder="Find a word or phrase in the full text…" maxlength="120" /><button class="reading-tool" type="submit">Search text</button>{#if fullSearch}<a href={page.url.pathname}>Clear text search</a>{/if}</div>
+</form>
+{#if fullSearch}<p class="archive-result-count">Full-text results for “{fullSearch}”</p>{/if}
 <div class="archive-controls">
 	<label>
 		<span>Search titles and excerpts</span>
@@ -93,7 +129,12 @@
 		</select>
 	</label>
 </div>
-{#if searchTerm || selectedCategory || sortOrder !== 'newest'}<button type="button" class="archive-reset" onclick={resetFilters}>Clear filters</button>{/if}
+<div class="archive-extra-controls">
+	{#if themes.length}<label>Theme <select value={theme} onchange={event => selectTheme(event.currentTarget.value)}><option value="">All themes</option>{#each themes as tag (tag)}<option value={tag}>{tag}</option>{/each}</select></label>{/if}
+	<button class="reading-tool" type="button" aria-pressed={savedOnly} onclick={() => { savedOnly = !savedOnly; limit = 12; }}>{savedOnly ? '✓ Saved only' : 'Saved writings'}</button>
+	<button class="reading-tool" type="button" disabled={!visibleItems.length} onclick={randomWriting}>Open at random ↗</button>
+</div>
+{#if searchTerm || selectedCategory || theme || savedOnly || sortOrder !== 'newest'}<button type="button" class="archive-reset" onclick={resetFilters}>Clear filters</button>{/if}
 
 <p class="archive-result-count" aria-live="polite">
 	{visibleItems.length}
@@ -133,7 +174,7 @@
 	{#if visibleItems.length > limit}<button type="button" class="archive-load-more" onclick={() => (limit += 12)}>Show more writings ({visibleItems.length - limit} remaining)</button>{/if}
 {:else}
 	<p class="empty-note">
-		{searchTerm || selectedCategory
+		{searchTerm || selectedCategory || theme || savedOnly || fullSearch
 			? 'No writings match those filters. Try another search.'
 			: 'Nothing on this shelf just yet. Please check back soon.'}
 	</p>

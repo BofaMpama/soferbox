@@ -41,7 +41,7 @@
 	{#if data.contentError}
 		<p class="content-notice" role="status">{data.contentError}</p>
 	{:else}
-		{#key data.category}<WritingArchive items={data.items} initialCategory={data.category} />{/key}
+		{#key data.category}<WritingArchive items={data.items} fullSearch={data.fullSearch} initialCategory={data.category} />{/key}
 	{/if}
 </div>
 </main>

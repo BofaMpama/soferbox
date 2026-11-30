@@ -44,7 +44,7 @@
 			<p class="content-notice" role="status">{data.contentError}</p>
 		{/if}
 		{#if data.items.length || !data.contentError}
-			<WritingArchive items={data.items} showCategoryFilter />
+			<WritingArchive items={data.items} fullSearch={data.fullSearch} showCategoryFilter />
 		{/if}
 	</section>
 	<div class="archive-grid">

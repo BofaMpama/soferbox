@@ -5,7 +5,8 @@ import type { Document } from '@contentful/rich-text-types';
 import sanitizeHtml from 'sanitize-html';
 import { error } from '@sveltejs/kit';
 import { publicUrl } from '$lib/site';
-import { getWritingPreview, getFeaturedImage, getReadingTime } from '$lib/server/writings';
+import { uniqueRecommendations } from '$lib/writing-navigation';
+import { getWritingPreview, getFeaturedImage, getReadingTime, getAudioRecording, getExcerpt, getThemes } from '$lib/server/writings';
 
 type RichTextNode = {
 	nodeType?: string;
@@ -59,7 +60,7 @@ export const load: PageServerLoad = async ({ params, url, setHeaders }) => {
 		content_type: contentType,
 		order: ['-sys.createdAt'],
 		'fields.slug[ne]': params.slug,
-		limit: 4
+		limit: 6
 	})).then((related) => related.ok ? related.data.items.map((entry) => ({
 		title: entry.fields.title as string,
 		slug: entry.fields.slug as string,
@@ -79,6 +80,10 @@ export const load: PageServerLoad = async ({ params, url, setHeaders }) => {
 			title: entry.fields.title as string, slug: entry.fields.slug as string
 		}) : null;
 		return { older: toLink(older.ok ? older.data.items[0] : undefined), newer: toLink(newer.ok ? newer.data.items[0] : undefined) };
+	});
+	const navigation = Promise.all([adjacent, relatedItems]).then(([neighbors, recommendations]) => {
+		const related = uniqueRecommendations(params.slug, neighbors, recommendations);
+		return { ...neighbors, related };
 	});
 	setHeaders({ 'cache-control': 'public, max-age=0, s-maxage=60, stale-while-revalidate=300' });
 
@@ -107,6 +112,9 @@ export const load: PageServerLoad = async ({ params, url, setHeaders }) => {
 				item.fields.title as string
 			),
 			readingTime: getReadingTime(body),
+			audio: getAudioRecording(item.fields.audioRecording),
+			authorNote: getExcerpt(item.fields.authorNote),
+			themes: getThemes(item.fields.themes),
 			body: sanitizeHtml(renderedBody, {
 				allowedTags: [
 					'p',
@@ -141,7 +149,6 @@ export const load: PageServerLoad = async ({ params, url, setHeaders }) => {
 			publishedDate: item.sys.createdAt,
 			excerpt: getWritingPreview(params.category, item.fields.excerpt, body)
 		},
-		relatedItems,
-		adjacent
+		navigation
 	};
 };
