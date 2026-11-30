@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Brand from '$lib/components/Brand.svelte';
 	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 
@@ -29,9 +30,7 @@
 <svelte:window onclick={handleOutside} onkeydown={handleEscape} />
 
 <header class="site-header" bind:this={header}>
-	<a class="footer-brand" href="/">
-		Sofer<span class="brand-accent">Box</span><span class="brand-period" aria-hidden="true">.</span>
-	</a>
+	<Brand />
 
 	<nav class="desktop-nav" aria-label="Main navigation">
 		<a href="/" aria-current={active('/') ? 'page' : undefined}>Home</a>
@@ -92,18 +91,6 @@
 		border-bottom: 1px solid rgba(242, 238, 223, 0.18);
 		background: var(--ink);
 		color: var(--paper);
-	}
-
-	.footer-brand {
-		font-family: Georgia, 'Times New Roman', serif;
-		font-size: clamp(1rem, 6vw, 2.5rem);
-		letter-spacing: -0.07em;
-		text-decoration: none;
-	}
-
-	.brand-accent,
-	.brand-period {
-		color: var(--yellow);
 	}
 
 	.desktop-nav {
@@ -197,7 +184,7 @@
 		display: none;
 	}
 
-	@media (max-width: 740px) {
+	@media (max-width: 850px) {
 		.site-header {
 			min-height: 68px;
 		}

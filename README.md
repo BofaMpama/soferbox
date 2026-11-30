@@ -73,3 +73,6 @@ For each existing writing content type (poem, story, blog), add these OPTIONAL f
 - `themes` — Short text, list (multiple values). Use consistent spelling for themes.
 Existing entries remain valid and unchanged. Audio and author notes appear only when populated. The complete text remains available for accessibility; if a recording contains additional spoken material, include that material in the author note or body.
 Full-text search runs server-side over the existing archive; body text is not copied into the browser archive payload. For a much larger archive replace this with indexed search. Saved writings are device-local. Focus mode hides secondary sections rather than changing the source text.
+
+## Brand and verification
+The shared Brand component and SVG favicon use a manuscript symbol, while retaining the original wordmark and palette. The old PNG remains a browser fallback. Design tokens live in src/app.css. Use Node 22+ and run pnpm test, pnpm check and pnpm build before release. The regression tests cover recommendation deduplication and image URL handling.

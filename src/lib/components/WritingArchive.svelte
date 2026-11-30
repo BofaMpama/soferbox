@@ -30,16 +30,16 @@
 	} = $props();
 
 	let searchTerm = $state('');
-	let selectedTheme = $state('');
+	let selectedTheme = $state<string | null>(null);
 	let savedOnly = $state(false);
 	let savedKeys = $state<string[]>([]);
 	let themeFromUrl = $derived(page.url.searchParams.get('theme') ?? '');
-	let theme = $derived(selectedTheme || themeFromUrl);
+	let theme = $derived(selectedTheme ?? themeFromUrl);
 	let themes = $derived([...new Set([...items.flatMap(item => item.themes), ...(themeFromUrl ? [themeFromUrl] : [])])].sort((a,b) => a.localeCompare(b)));
 	function refreshSaved() { savedKeys = readSaved().map(writingKey); }
 	function selectTheme(value: string) {
 		selectedTheme = value; limit = 12;
-		if (themeFromUrl) {
+		if (themeFromUrl || value) {
 			const next = new URL(page.url); next.searchParams.delete('theme');
 			if (value) next.searchParams.set('theme', value);
 			void goto(next, { keepFocus: true, noScroll: true, replaceState: true });
@@ -99,6 +99,7 @@
 
 <svelte:window onstorage={refreshSaved} />
 <form class="full-search" method="GET" action={page.url.pathname}>
+	{#if theme}<input type="hidden" name="theme" value={theme} />{/if}
 	<label for="full-search-query">Search within the writings</label>
 	<div><input id="full-search-query" name="q" type="search" value={fullSearch} placeholder="Find a word or phrase in the full text…" maxlength="120" /><button class="reading-tool" type="submit">Search text</button>{#if fullSearch}<a href={page.url.pathname}>Clear text search</a>{/if}</div>
 </form>

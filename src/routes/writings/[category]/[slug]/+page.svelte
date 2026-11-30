@@ -16,7 +16,7 @@
 	let bookmarkStatus = $state('');
 	let textSize = $state(1);
 	let focusMode = $state(false);
-	function refreshSaved() { saved = readSaved().some(entry => writingKey(entry) === writingKey({ category: data.category, slug: article.slug })); }
+	function refreshSaved() { saved = Boolean(article && readSaved().some(entry => writingKey(entry) === writingKey({ category: data.category, slug: article.slug }))); }
 	function bookmark() {
 		try {
 			saved = toggleSaved({ category: data.category, slug: article.slug, title: article.title });

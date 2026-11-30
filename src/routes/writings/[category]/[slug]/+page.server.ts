@@ -5,6 +5,7 @@ import type { Document } from '@contentful/rich-text-types';
 import sanitizeHtml from 'sanitize-html';
 import { error } from '@sveltejs/kit';
 import { publicUrl } from '$lib/site';
+import { uniqueRecommendations } from '$lib/writing-navigation';
 import { getWritingPreview, getFeaturedImage, getReadingTime, getAudioRecording, getExcerpt, getThemes } from '$lib/server/writings';
 
 type RichTextNode = {
@@ -81,12 +82,7 @@ export const load: PageServerLoad = async ({ params, url, setHeaders }) => {
 		return { older: toLink(older.ok ? older.data.items[0] : undefined), newer: toLink(newer.ok ? newer.data.items[0] : undefined) };
 	});
 	const navigation = Promise.all([adjacent, relatedItems]).then(([neighbors, recommendations]) => {
-		const seen = new Set([params.slug, neighbors.older?.slug, neighbors.newer?.slug]);
-		const related = recommendations.filter((entry) => {
-			if (!entry.slug || seen.has(entry.slug)) return false;
-			seen.add(entry.slug);
-			return true;
-		}).slice(0, 4);
+		const related = uniqueRecommendations(params.slug, neighbors, recommendations);
 		return { ...neighbors, related };
 	});
 	setHeaders({ 'cache-control': 'public, max-age=0, s-maxage=60, stale-while-revalidate=300' });

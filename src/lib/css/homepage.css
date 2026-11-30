@@ -1898,3 +1898,9 @@
 .full-search input { flex:1 1 15rem; min-width:0; max-width:100%; padding:.7rem; border:1px solid var(--line); background:var(--paper); }
 .full-search label { font-weight:600; }
 .full-search a { color:var(--blue-deep); text-decoration:underline; }
+
+/* Shared editorial tokens and focus mode. */
+.article-body:not(.poetry) { max-width:var(--measure-prose); }
+.reading-focus { padding-top:var(--space-8); }
+.reading-tool { border-radius:var(--radius-control); }
+.reading-focus .article-themes { display:none; }

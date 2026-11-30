@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	let { recording }: { recording: { url: string; type: string; size: number | null } } = $props();
 	let activated = $state(false);
 	let failed = $state(false);
@@ -6,7 +7,7 @@
 	async function start() {
 		activated = true;
 		failed = false;
-		await import('svelte').then(({ tick }) => tick());
+		await tick();
 		try { await player?.play(); } catch { /* Native controls remain available. */ }
 	}
 </script>
