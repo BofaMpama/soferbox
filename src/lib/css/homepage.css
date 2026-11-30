@@ -1054,6 +1054,8 @@
 	font-family: Georgia, 'Times New Roman', serif;
 	font-size: 1.15rem;
 	line-height: 1.9;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
 }
 
 .article-body h2,
@@ -1065,6 +1067,12 @@
 
 .article-body p {
 	margin: 0 0 1.4rem;
+}
+
+/* Keep intentionally blank paragraphs as visible lines rather than collapsed margins. */
+.article-body p:empty {
+	min-height: 1.9em;
+	margin: 0;
 }
 
 .article-body img {
