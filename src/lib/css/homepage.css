@@ -1838,3 +1838,24 @@
 		font-size: 0.95rem;
 	}
 }
+
+/* Archive controls and accessible reading navigation. */
+.archive-reset, .archive-load-more {
+	background: transparent;
+	border: 1px solid var(--blue-deep);
+	color: var(--blue-deep);
+	border-radius: 4px;
+	padding: 0.65rem 1rem;
+	font-weight: 600;
+	cursor: pointer;
+	min-height: 44px;
+}
+.archive-reset:hover, .archive-load-more:hover {
+	background: var(--blue);
+	color: var(--ink);
+}
+.archive-load-more { display: block; margin: 2rem auto 0; }
+.homepage-notice { margin-inline: clamp(1.25rem, 9vw, 9rem); }
+.complete-archive { margin-top: 0; margin-bottom: 3rem; }
+.contact-page .archive-reset { display: block; margin-top: 1rem; }
+.contact-email { overflow-wrap: anywhere; }

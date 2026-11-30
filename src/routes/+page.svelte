@@ -2,6 +2,7 @@
 	import '$lib/css/homepage.css';
 	import writingsData from '$lib/data/writings.json';
 	import type { PageData } from './$types';
+	import { optimizedImage } from '$lib/utils/images';
 
 	let { data }: { data: PageData } = $props();
 </script>
@@ -126,7 +127,15 @@
 			{#each data.stories as story (story.slug)}
 				<a class="story-card" href={`/writings/stories/${story.slug}`}>
 					{#if story.coverImage}
-						<img src={story.coverImage.url} alt={story.coverImage.alt} loading="lazy" />
+						<img
+						src={optimizedImage(story.coverImage.url, { width: 640, format: 'webp' })}
+						srcset={`${optimizedImage(story.coverImage.url, { width: 320, format: 'webp' })} 320w, ${optimizedImage(story.coverImage.url, { width: 640, format: 'webp' })} 640w`}
+						sizes="(max-width: 640px) 90vw, (max-width: 1000px) 45vw, 360px"
+						width={story.coverImage.width}
+						height={story.coverImage.height}
+						alt={story.coverImage.alt}
+						loading="lazy"
+					/>
 					{:else if !data.storyLoadFailed}
 						<span class="story-placeholder" aria-hidden="true">
 							<span class="story-placeholder-label">SOFERBOX / FICTION</span>
@@ -158,7 +167,15 @@
 			{#each data.blogs as blog (blog.slug)}
 				<a class="blog-card" href={`/writings/blogs/${blog.slug}`}>
 					{#if blog.coverImage}
-						<img src={blog.coverImage.url} alt={blog.coverImage.alt} loading="lazy" />
+						<img
+						src={optimizedImage(blog.coverImage.url, { width: 640, format: 'webp' })}
+						srcset={`${optimizedImage(blog.coverImage.url, { width: 320, format: 'webp' })} 320w, ${optimizedImage(blog.coverImage.url, { width: 640, format: 'webp' })} 640w`}
+						sizes="(max-width: 640px) 90vw, (max-width: 1000px) 45vw, 360px"
+						width={blog.coverImage.width}
+						height={blog.coverImage.height}
+						alt={blog.coverImage.alt}
+						loading="lazy"
+					/>
 					{/if}
 					<h3>{blog.title}</h3>
 					{#if blog.excerpt}<p>{blog.excerpt}</p>{/if}

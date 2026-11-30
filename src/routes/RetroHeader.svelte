@@ -1,39 +1,61 @@
 <script lang="ts">
 	import { afterNavigate } from '$app/navigation';
+	import { page } from '$app/state';
 
 	let menuOpen = $state(false);
-
-	afterNavigate(() => {
+	let desktopOpen = $state(false);
+	let mobileWritingsOpen = $state(false);
+	let header: HTMLElement;
+	let toggle: HTMLButtonElement;
+	let desktopSummary: HTMLElement;
+	const pathname = $derived(page.url.pathname);
+	const active = (path: string) => pathname === path || (path !== '/' && pathname.startsWith(path + '/'));
+	function closeMenus() {
 		menuOpen = false;
-	});
+		desktopOpen = false;
+		mobileWritingsOpen = false;
+	}
+	function handleOutside(event: MouseEvent) {
+		if (event.target instanceof Node && !header?.contains(event.target)) closeMenus();
+	}
+	function handleEscape(event: KeyboardEvent) {
+		if (event.key !== 'Escape') return;
+		if (menuOpen) { closeMenus(); toggle?.focus(); }
+		else if (desktopOpen) { closeMenus(); desktopSummary?.focus(); }
+	}
+	afterNavigate(closeMenus);
 </script>
 
-<header class="site-header">
+<svelte:window onclick={handleOutside} onkeydown={handleEscape} />
+
+<header class="site-header" bind:this={header}>
 	<a class="footer-brand" href="/">
 		Sofer<span class="brand-accent">Box</span><span class="brand-period" aria-hidden="true">.</span>
 	</a>
 
 	<nav class="desktop-nav" aria-label="Main navigation">
-		<a href="/">Home</a>
-		<a href="/about">About the Author</a>
-		<details class="writing-dropdown">
-			<summary>Writings</summary>
+		<a href="/" aria-current={active('/') ? 'page' : undefined}>Home</a>
+		<a href="/about" aria-current={active('/about') ? 'page' : undefined}>About the Author</a>
+		<details class="writing-dropdown" bind:open={desktopOpen}>
+			<summary bind:this={desktopSummary} class:active={active('/writings')}>Writings</summary>
 			<div class="writing-dropdown-menu">
-				<a href="/writings/poems" data-sveltekit-preload-data="tap">Poems</a>
-				<a href="/writings/stories" data-sveltekit-preload-data="tap">Stories</a>
-				<a href="/writings/blogs" data-sveltekit-preload-data="tap">Reflections</a>
+					<a href="/writings" aria-current={pathname === '/writings' ? 'page' : undefined}>All writings</a>
+				<a href="/writings/poems" aria-current={active('/writings/poems') ? 'location' : undefined} data-sveltekit-preload-data="tap">Poems</a>
+				<a href="/writings/stories" aria-current={active('/writings/stories') ? 'location' : undefined} data-sveltekit-preload-data="tap">Stories</a>
+				<a href="/writings/blogs" aria-current={active('/writings/blogs') ? 'location' : undefined} data-sveltekit-preload-data="tap">Reflections</a>
 			</div>
 		</details>
-		<a class="contact-link" href="/contact">Contact <span aria-hidden="true">↗</span></a>
+		<a class="contact-link" href="/contact" aria-current={active('/contact') ? 'page' : undefined}>Contact <span aria-hidden="true">↗</span></a>
 	</nav>
 
 	<button
 		class="menu-toggle"
+		bind:this={toggle}
 		type="button"
 		aria-expanded={menuOpen}
-		aria-controls="mobile-navigation"
+		aria-controls={menuOpen ? 'mobile-navigation' : undefined}
 		aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-		onclick={() => (menuOpen = !menuOpen)}
+		onclick={() => { if (menuOpen) closeMenus(); else menuOpen = true; }}
 	>
 		<span></span>
 		<span></span>
@@ -41,17 +63,18 @@
 
 	{#if menuOpen}
 		<nav id="mobile-navigation" class="mobile-nav" aria-label="Mobile navigation">
-			<a href="/">Home</a>
-			<a href="/about">About the Author</a>
-			<details class="writing-dropdown">
-				<summary>Writings</summary>
+			<a href="/" aria-current={active('/') ? 'page' : undefined}>Home</a>
+			<a href="/about" aria-current={active('/about') ? 'page' : undefined}>About the Author</a>
+			<details class="writing-dropdown" bind:open={mobileWritingsOpen}>
+				<summary class:active={active('/writings')}>Writings</summary>
 				<div class="writing-dropdown-menu">
-					<a href="/writings/poems" data-sveltekit-preload-data="tap">Poems</a>
-					<a href="/writings/stories" data-sveltekit-preload-data="tap">Stories</a>
-					<a href="/writings/blogs" data-sveltekit-preload-data="tap">Reflections</a>
+					<a href="/writings" aria-current={pathname === '/writings' ? 'page' : undefined}>All writings</a>
+					<a href="/writings/poems" aria-current={active('/writings/poems') ? 'location' : undefined} data-sveltekit-preload-data="tap">Poems</a>
+					<a href="/writings/stories" aria-current={active('/writings/stories') ? 'location' : undefined} data-sveltekit-preload-data="tap">Stories</a>
+					<a href="/writings/blogs" aria-current={active('/writings/blogs') ? 'location' : undefined} data-sveltekit-preload-data="tap">Reflections</a>
 				</div>
 			</details>
-			<a href="/contact">Contact</a>
+			<a href="/contact" aria-current={active('/contact') ? 'page' : undefined}>Contact</a>
 		</nav>
 	{/if}
 </header>
@@ -83,33 +106,6 @@
 		color: var(--yellow);
 	}
 
-	.brand {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.7rem;
-		font-size: 1.25rem;
-		font-weight: 800;
-		letter-spacing: -0.06em;
-		text-decoration: none;
-	}
-
-	.brand-mark {
-		display: grid;
-		width: 2rem;
-		height: 2rem;
-		place-items: center;
-		border: 1px solid var(--yellow);
-		border-radius: 50%;
-		color: var(--yellow);
-		font-family: Georgia, serif;
-		font-size: 1.1rem;
-		font-style: italic;
-	}
-
-	.brand-accent {
-		color: var(--yellow);
-	}
-
 	.desktop-nav {
 		display: flex;
 		align-items: center;
@@ -129,6 +125,12 @@
 	.desktop-nav summary:hover,
 	.mobile-nav a:hover {
 		color: var(--yellow);
+	}
+
+	.desktop-nav a[aria-current], .mobile-nav a[aria-current], .writing-dropdown summary.active {
+		color: var(--yellow);
+		text-decoration: underline;
+		text-underline-offset: 0.3em;
 	}
 
 	.writing-dropdown {
@@ -223,6 +225,8 @@
 		}
 
 		.mobile-nav {
+			max-height: calc(100dvh - 68px);
+			overflow-y: auto;
 			position: absolute;
 			top: 100%;
 			right: 0;

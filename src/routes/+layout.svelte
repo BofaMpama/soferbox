@@ -46,6 +46,9 @@
 		<span class="navigation-loading-label">Opening page…</span>
 	</div>
 {/if}
+<a class="skip-link" href="#main-content">Skip to content</a>
 <RetroHeader />
-{@render children()}
+<div id="main-content" tabindex="-1">
+	{@render children()}
+</div>
 <Footer />

@@ -14,5 +14,10 @@ export function optimizedImage(url, { width = 1200, height, quality = 75, format
 		params.set('fit', 'fill');
 	}
 
-	return `${absolute}?${params.toString()}`;
+	try {
+		const parsed = new URL(absolute);
+		if (!['images.ctfassets.net', 'images.contentful.com'].includes(parsed.hostname)) return absolute;
+		for (const [key, value] of params) parsed.searchParams.set(key, value);
+		return parsed.href;
+	} catch { return absolute; }
 }

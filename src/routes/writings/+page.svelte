@@ -12,6 +12,7 @@
 	<meta name="description" content="Browse poems, short stories and reflections from SoferBox." />
 </svelte:head>
 
+<main>
 <section class="page-hero">
 	<div class="page-hero-copy">
 		<p class="section-kicker">SoferBox / Complete archive</p>
@@ -31,19 +32,7 @@
 	</div>
 </section>
 
-<main class="writing-page">
-	<div class="archive-grid">
-		{#each writingsData as info, index (info.title)}
-			<a class="archive-card" href={info.link} data-sveltekit-preload-data="tap">
-				<span class="archive-number">0{index + 1} / COLLECTION</span>
-				<div>
-					<h2>{info.title}</h2>
-					<p>{info.description}</p>
-				</div>
-				<span class="archive-arrow" aria-hidden="true">↗</span>
-			</a>
-		{/each}
-	</div>
+<div class="writing-page">
 	<section class="complete-archive" aria-labelledby="complete-archive-heading">
 		<div class="section-heading">
 			<div>
@@ -58,4 +47,17 @@
 			<WritingArchive items={data.items} showCategoryFilter />
 		{/if}
 	</section>
+	<div class="archive-grid">
+		{#each writingsData as info, index (info.title)}
+			<a class="archive-card" href={info.link} data-sveltekit-preload-data="tap">
+				<span class="archive-number">0{index + 1} / COLLECTION</span>
+				<div>
+					<h2>{info.title}</h2>
+					<p>{info.description}</p>
+				</div>
+				<span class="archive-arrow" aria-hidden="true">↗</span>
+			</a>
+		{/each}
+	</div>
+</div>
 </main>
