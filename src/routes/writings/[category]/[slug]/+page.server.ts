@@ -11,13 +11,13 @@ type RichTextNode = {
 	content?: RichTextNode[];
 };
 
-function richTextToPlainHtml(document: Document, preserveLineBreaks = false): string {
+function richTextToPlainHtml(document: Document): string {
 	const escapeHtml = (value: string) =>
 		value
 			.replaceAll('&', '&amp;')
 			.replaceAll('<', '&lt;')
 			.replaceAll('>', '&gt;')
-			.replaceAll('\n', preserveLineBreaks ? '<br/>' : '\n');
+			.replace(/\r\n?|\n/g, '<br/>');
 	const getText = (node: unknown): string => {
 		if (!node || typeof node !== 'object') return '';
 
@@ -27,8 +27,7 @@ function richTextToPlainHtml(document: Document, preserveLineBreaks = false): st
 	};
 
 	return (Array.isArray(document.content) ? document.content : [])
-		.map((node) => getText(node).trim())
-		.filter(Boolean)
+		.map((node) => getText(node))
 		.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`)
 		.join('');
 }
@@ -85,12 +84,12 @@ export const load: PageServerLoad = async ({ params, url }) => {
 	if (body) {
 		try {
 			renderedBody = documentToHtmlString(body, {
-				preserveWhitespace: params.category === 'poems',
+				preserveWhitespace: true,
 				stripEmptyTrailingParagraph: true
 			});
 		} catch (cause) {
 			console.error(`Failed to render Contentful rich text for "${params.slug}":`, cause);
-			renderedBody = richTextToPlainHtml(body, params.category === 'poems');
+			renderedBody = richTextToPlainHtml(body);
 		}
 	}
 
