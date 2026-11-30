@@ -2,6 +2,8 @@
 <script lang="ts">
 	import '$lib/css/homepage.css';
 	import Comments from '$lib/components/Comments.svelte';
+	import AuthorAudio from '$lib/components/AuthorAudio.svelte';
+	import { readSaved, toggleSaved, writingKey } from '$lib/bookmarks';
 	import type { PageData } from './$types';
 	import { optimizedImage } from '$lib/utils/images';
 
@@ -10,6 +12,28 @@
 	const categoryLabel = $derived(data.category === 'blogs' ? 'reflections' : data.category);
 	$effect(() => { data.canonicalUrl; shareStatus = ''; });
 	let shareStatus = $state('');
+	let saved = $state(false);
+	let bookmarkStatus = $state('');
+	let textSize = $state(1);
+	let focusMode = $state(false);
+	function refreshSaved() { saved = readSaved().some(entry => writingKey(entry) === writingKey({ category: data.category, slug: article.slug })); }
+	function bookmark() {
+		try {
+			saved = toggleSaved({ category: data.category, slug: article.slug, title: article.title });
+			bookmarkStatus = saved ? 'Saved on this device.' : 'Removed from saved writings.';
+		} catch { bookmarkStatus = 'This browser could not save the writing.'; }
+	}
+	$effect(() => {
+		data.canonicalUrl;
+		refreshSaved();
+		bookmarkStatus = '';
+		focusMode = false;
+		try { const stored = Number(localStorage.getItem('soferbox:reading-size')); if ([0.9, 1, 1.15, 1.3].includes(stored)) textSize = stored; } catch { /* Optional storage. */ }
+	});
+	function changeSize(size: number) {
+		textSize = size;
+		try { localStorage.setItem('soferbox:reading-size', String(size)); } catch { /* Optional storage. */ }
+	}
 	const articleSchema = $derived(article ? JSON.stringify({
 		'@context': 'https://schema.org', '@type': 'Article',
 		headline: article.title,
@@ -130,7 +154,8 @@
 	<meta property="og:url" content={data.canonicalUrl} />
 </svelte:head>
 
-<main class="article-shell">
+<svelte:window onstorage={refreshSaved} onkeydown={(event) => { if (event.key === 'Escape') focusMode = false; }} />
+<main class="article-shell" class:reading-focus={focusMode} style:--reading-scale={textSize}>
 	<a class="article-back" href={`/writings/${data.category}`}>
 		← Back to {categoryLabel}
 	</a>
@@ -152,7 +177,14 @@
 			By <span>{authorName}</span>
 		</p>
 
-		<!-- The excerpt is used for discovery and sharing; the full writing begins below. -->
+		<div class="reading-tools" aria-label="Reading preferences">
+			<button type="button" class="reading-tool" aria-pressed={saved} onclick={bookmark}>{saved ? '✓ Saved' : '♡ Save writing'}</button>
+			<button type="button" class="reading-tool" aria-pressed={focusMode} onclick={() => (focusMode = !focusMode)}>{focusMode ? 'Exit focus mode' : 'Focus mode'}</button>
+			<label class="reading-size">Text size <select value={textSize} onchange={(event) => changeSize(Number(event.currentTarget.value))}><option value={0.9}>Small</option><option value={1}>Default</option><option value={1.15}>Large</option><option value={1.3}>Largest</option></select></label>
+		</div>
+		{#if bookmarkStatus}<p class="reading-feedback" role="status">{bookmarkStatus}</p>{/if}
+		{#if article.themes.length}<div class="article-themes" aria-label="Themes">{#each article.themes as theme (theme)}<a href={`/writings?theme=${encodeURIComponent(theme)}`}>{theme}</a>{/each}</div>{/if}
+		{#if article.audio}{#key article.audio.url}<AuthorAudio recording={article.audio} />{/key}{/if}
 
 		{#if article.coverImage}
 			<img
@@ -177,6 +209,10 @@
 			{@html article.body}
 		</article>
 
+		{#if article.authorNote}
+			<aside class="author-note"><p class="section-kicker">From the writer's desk</p><h2>Author's note</h2><p>{article.authorNote}</p></aside>
+		{/if}
+		{#if !focusMode}
 		<section class="share-section" aria-label="Share this writing">
 			<h2>Share this piece</h2>
 
@@ -235,5 +271,6 @@
 			</section>
 		{/if}
 		{/await}
+		{/if}
 	{/if}
 </main>

@@ -104,3 +104,23 @@ export function getWritingPreview(category: string, excerpt: unknown, body: unkn
 	const cut = text.slice(0, 220);
 	return (cut.lastIndexOf(' ') > 0 ? cut.slice(0, cut.lastIndexOf(' ')) : cut) + '…';
 }
+
+/** Optional published media; accept only known Contentful audio CDN assets. */
+export function getAudioRecording(value: unknown) {
+	if (!value || typeof value !== 'object') return null;
+	const asset = value as Asset;
+	const file = asset.fields?.file;
+	const raw = getLocalizedString(file?.url);
+	const type = getLocalizedString(file?.contentType);
+	if (!raw || !type || !['audio/mpeg', 'audio/mp4', 'audio/aac', 'audio/ogg', 'audio/wav', 'audio/x-wav', 'audio/webm'].includes(type)) return null;
+	try {
+		const url = new URL(raw.startsWith('//') ? 'https:' + raw : raw);
+		if (url.protocol !== 'https:' || !['assets.ctfassets.net', 'downloads.ctfassets.net', 'videos.ctfassets.net', 'assets.contentful.com'].includes(url.hostname)) return null;
+		return { url: url.href, type, size: file?.details?.size ?? null };
+	} catch { return null; }
+}
+
+export function getThemes(value: unknown): string[] {
+	if (!Array.isArray(value)) return [];
+	return [...new Set(value.filter((tag): tag is string => typeof tag === 'string').map(tag => tag.trim()).filter(tag => tag.length > 0 && tag.length <= 60))].slice(0, 20);
+}

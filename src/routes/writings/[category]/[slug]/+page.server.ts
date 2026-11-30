@@ -5,7 +5,7 @@ import type { Document } from '@contentful/rich-text-types';
 import sanitizeHtml from 'sanitize-html';
 import { error } from '@sveltejs/kit';
 import { publicUrl } from '$lib/site';
-import { getWritingPreview, getFeaturedImage, getReadingTime } from '$lib/server/writings';
+import { getWritingPreview, getFeaturedImage, getReadingTime, getAudioRecording, getExcerpt, getThemes } from '$lib/server/writings';
 
 type RichTextNode = {
 	nodeType?: string;
@@ -116,6 +116,9 @@ export const load: PageServerLoad = async ({ params, url, setHeaders }) => {
 				item.fields.title as string
 			),
 			readingTime: getReadingTime(body),
+			audio: getAudioRecording(item.fields.audioRecording),
+			authorNote: getExcerpt(item.fields.authorNote),
+			themes: getThemes(item.fields.themes),
 			body: sanitizeHtml(renderedBody, {
 				allowedTags: [
 					'p',

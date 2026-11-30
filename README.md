@@ -65,3 +65,11 @@ Before enabling it, run `supabase/comment-rate-limit.sql` in Supabase, configure
 ## Diagnosing unavailable comments
 
 Check the deployed `/api/comments/poems/hero` endpoint in a browser. An empty array is a healthy response when no comments have been approved. For a 503, open the Vercel function logs and look for the `[comments]` operation, HTTP status and safe database error code. Confirm the project URL and private `SUPABASE_SECRET_KEY` (or legacy `SUPABASE_SERVICE_ROLE_KEY`) are set for the correct Vercel environment, then confirm the comments migration has been applied and the table is exposed to the Data API with service-role grants. Never expose credentials in browser code or screenshots. If throttling is enabled, confirm its RPC migration and grants separately. Redeploy after environment variable updates.
+
+## Optional editorial fields (Contentful)
+For each existing writing content type (poem, story, blog), add these OPTIONAL fields in the Contentful content model:
+- `audioRecording` — Media, one file; restrict to audio. Upload and publish the MP3 asset, attach it, then publish the entry. Use MP3 at 64–96 kbps mono for speech. No audio URL is attached to the player until a reader selects Play.
+- `authorNote` — Long text or Rich text (displayed as plain text).
+- `themes` — Short text, list (multiple values). Use consistent spelling for themes.
+Existing entries remain valid and unchanged. Audio and author notes appear only when populated. The complete text remains available for accessibility; if a recording contains additional spoken material, include that material in the author note or body.
+Full-text search runs server-side over the existing archive; body text is not copied into the browser archive payload. For a much larger archive replace this with indexed search. Saved writings are device-local. Focus mode hides secondary sections rather than changing the source text.
