@@ -1025,11 +1025,11 @@
 .article-author {
 	margin: -0.5rem 0 1.5rem;
 	font-size: 0.95rem;
-	color: var(--text-muted);
+	color: rgba(24, 43, 48, 0.75);
 }
 
 .article-author span {
-	color: var(--text-primary);
+	color: var(--ink);
 	font-weight: 600;
 }
 .article-feature-image {
@@ -1054,6 +1054,20 @@
 	font-family: Georgia, 'Times New Roman', serif;
 	font-size: 1.15rem;
 	line-height: 1.9;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+.article-body {
+	max-width: 68ch;
+	margin-inline: auto;
+	font-size: clamp(1.08rem, 2.2vw, 1.25rem);
+	line-height: 1.8;
+}
+
+.article-body.poetry {
+	max-width: none;
+	line-height: 1.72;
 }
 
 .article-body h2,
@@ -1067,6 +1081,41 @@
 	margin: 0 0 1.4rem;
 }
 
+/* Keep intentionally blank paragraphs as visible lines rather than collapsed margins. */
+.article-body p:empty {
+	min-height: 1.9em;
+	margin: 0;
+}
+
+.article-body ul,
+.article-body ol {
+	padding-inline-start: 1.6em;
+	margin-block: 1em;
+}
+.article-body ul { list-style: disc; }
+.article-body ol { list-style: decimal; }
+.article-body li > p { margin-bottom: 0.45em; }
+.article-body blockquote {
+	border-inline-start: 3px solid var(--blue-deep);
+	padding-inline-start: 1em;
+	margin-block: 1.4em;
+}
+.article-body a { color: var(--blue-deep); text-decoration: underline; text-underline-offset: 0.16em; }
+.article-neighbors {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+	gap: 0.8rem;
+	margin-top: 2rem;
+}
+.article-neighbors a {
+	display: grid;
+	gap: 0.25rem;
+	padding: 1rem;
+	border: 1px solid var(--line);
+	text-decoration: none;
+}
+.article-neighbors span { color: var(--blue-deep); font-size: 0.8rem; }
+.article-neighbors a:hover { border-color: var(--blue-deep); }
 .article-body img {
 	max-width: 100%;
 	height: auto;
@@ -1789,3 +1838,24 @@
 		font-size: 0.95rem;
 	}
 }
+
+/* Archive controls and accessible reading navigation. */
+.archive-reset, .archive-load-more {
+	background: transparent;
+	border: 1px solid var(--blue-deep);
+	color: var(--blue-deep);
+	border-radius: 4px;
+	padding: 0.65rem 1rem;
+	font-weight: 600;
+	cursor: pointer;
+	min-height: 44px;
+}
+.archive-reset:hover, .archive-load-more:hover {
+	background: var(--blue);
+	color: var(--ink);
+}
+.archive-load-more { display: block; margin: 2rem auto 0; }
+.homepage-notice { margin-inline: clamp(1.25rem, 9vw, 9rem); }
+.complete-archive { margin-top: 0; margin-bottom: 3rem; }
+.contact-page .archive-reset { display: block; margin-top: 1rem; }
+.contact-email { overflow-wrap: anywhere; }

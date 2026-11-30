@@ -40,9 +40,12 @@ export function getFeaturedImage(cover: unknown, title: string) {
 	const imageUrl = getLocalizedString(asset.fields?.file?.url);
 	if (!imageUrl) return null;
 
+	const details = asset.fields.file?.details?.image;
 	return {
 		url: imageUrl.startsWith('//') ? `https:${imageUrl}` : imageUrl,
-		alt: getLocalizedString(asset.fields.description) || title
+		alt: getLocalizedString(asset.fields.description) || title,
+		width: details?.width,
+		height: details?.height
 	};
 }
 
@@ -51,13 +54,13 @@ function getExcerptText(value: unknown): string {
 	if (!value || typeof value !== 'object') return '';
 
 	const node = value as { nodeType?: unknown; value?: unknown; content?: unknown };
-	if (typeof node.value === 'string') return node.value.replace(/\r\n?/g, '\n').trim();
+	if (typeof node.value === 'string') return node.value.replace(/\r\n?/g, '\n');
 	if (node.nodeType === 'hard-break') return '\n';
 	if (!Array.isArray(node.content)) {
 		return getLocalizedString(value)?.replace(/\r\n?/g, '\n').trim() ?? '';
 	}
 
-	const content = node.content.map(getExcerptText).filter(Boolean);
+	const content = node.content.map(getExcerptText);
 	if (node.nodeType === 'document') return content.join('\n\n');
 	if (node.nodeType === 'unordered-list' || node.nodeType === 'ordered-list') {
 		return content.join('\n');
@@ -66,7 +69,7 @@ function getExcerptText(value: unknown): string {
 }
 
 export function getExcerpt(value: unknown): string {
-	return getExcerptText(value);
+	return getExcerptText(value).trim();
 }
 
 export function getExcerptLine(value: unknown): string {
@@ -91,4 +94,13 @@ function getRichTextValue(node: unknown): string {
 export function getReadingTime(body: unknown): number {
 	const wordCount = getRichTextValue(body).trim().split(/\s+/).filter(Boolean).length;
 	return Math.max(1, Math.ceil(wordCount / 200));
+}
+
+/** Prefer an editorial excerpt; generate a concise preview when none is supplied. */
+export function getWritingPreview(category: string, excerpt: unknown, body: unknown): string {
+	if (category === 'poems') return getExcerptLine(excerpt) || getExcerptLine(body);
+	const text = getExcerpt(excerpt) || getExcerpt(body);
+	if (text.length <= 220) return text;
+	const cut = text.slice(0, 220);
+	return (cut.lastIndexOf(' ') > 0 ? cut.slice(0, cut.lastIndexOf(' ')) : cut) + '…';
 }

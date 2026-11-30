@@ -2,6 +2,7 @@
 	import '$lib/css/homepage.css';
 	import writingsData from '$lib/data/writings.json';
 	import type { PageData } from './$types';
+	import { optimizedImage } from '$lib/utils/images';
 
 	let { data }: { data: PageData } = $props();
 </script>
@@ -86,6 +87,7 @@
 		</div>
 	</section>
 
+	{#if data.contentError}<p class="content-notice homepage-notice" role="status">{data.contentError}</p>{/if}
 	<section class="recent-section">
 		<div class="section-heading">
 			<div>
@@ -112,8 +114,6 @@
 			<p class="empty-note">New poems are on their way. Check back soon.</p>
 		{/if}
 	</section>
-</main>
-
 <section class="stories-section">
 	<div class="section-heading">
 		<p class="section-kicker">Truth and fiction intertwined</p>
@@ -127,7 +127,15 @@
 			{#each data.stories as story (story.slug)}
 				<a class="story-card" href={`/writings/stories/${story.slug}`}>
 					{#if story.coverImage}
-						<img src={story.coverImage.url} alt={story.coverImage.alt} loading="lazy" />
+						<img
+						src={optimizedImage(story.coverImage.url, { width: 640, format: 'webp' })}
+						srcset={`${optimizedImage(story.coverImage.url, { width: 320, format: 'webp' })} 320w, ${optimizedImage(story.coverImage.url, { width: 640, format: 'webp' })} 640w`}
+						sizes="(max-width: 640px) 90vw, (max-width: 1000px) 45vw, 360px"
+						width={story.coverImage.width}
+						height={story.coverImage.height}
+						alt={story.coverImage.alt}
+						loading="lazy"
+					/>
 					{:else if !data.storyLoadFailed}
 						<span class="story-placeholder" aria-hidden="true">
 							<span class="story-placeholder-label">SOFERBOX / FICTION</span>
@@ -159,11 +167,19 @@
 			{#each data.blogs as blog (blog.slug)}
 				<a class="blog-card" href={`/writings/blogs/${blog.slug}`}>
 					{#if blog.coverImage}
-						<img src={blog.coverImage.url} alt={blog.coverImage.alt} loading="lazy" />
+						<img
+						src={optimizedImage(blog.coverImage.url, { width: 640, format: 'webp' })}
+						srcset={`${optimizedImage(blog.coverImage.url, { width: 320, format: 'webp' })} 320w, ${optimizedImage(blog.coverImage.url, { width: 640, format: 'webp' })} 640w`}
+						sizes="(max-width: 640px) 90vw, (max-width: 1000px) 45vw, 360px"
+						width={blog.coverImage.width}
+						height={blog.coverImage.height}
+						alt={blog.coverImage.alt}
+						loading="lazy"
+					/>
 					{/if}
 					<h3>{blog.title}</h3>
 					{#if blog.excerpt}<p>{blog.excerpt}</p>{/if}
-					<span>Read the story →</span>
+					<span>Read the reflection →</span>
 				</a>
 			{/each}
 		</div>
@@ -171,3 +187,4 @@
 		<p class="empty-note">A new reflection will be here soon.</p>
 	{/if}
 </section>
+</main>

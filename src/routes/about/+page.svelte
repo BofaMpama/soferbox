@@ -2,6 +2,7 @@
 	import '$lib/css/homepage.css';
 	import boffInBlue from '$lib/assets/BoffSmiling.jpg';
 	import SocialLinks from '$lib/components/SocialLinks.svelte';
+	import { tick } from 'svelte';
 
 	const scriptures = [
 		{
@@ -36,8 +37,9 @@
 	let verseDialog: HTMLDialogElement;
 	let selectedScripture = $state<(typeof scriptures)[number] | null>(null);
 
-	function showScripture(scripture: (typeof scriptures)[number]) {
+	async function showScripture(scripture: (typeof scriptures)[number]) {
 		selectedScripture = scripture;
+		await tick();
 		verseDialog.showModal();
 	}
 </script>
@@ -50,6 +52,7 @@
 	/>
 </svelte:head>
 
+<main>
 <section class="about-hero">
 	<div>
 		<p class="section-kicker">The person behind the pages</p>
@@ -58,7 +61,7 @@
 	<img src={boffInBlue} alt="Bofa Mpama" />
 </section>
 
-<main class="about-copy">
+<div class="about-copy">
 	<p>
 		I’m a Christian whose faith struggles to remain silent. I must give expression to the thoughts,
 		beliefs, convictions and ideas that dwell within me. SoferBox is the digital scroll on which I
@@ -106,4 +109,5 @@
 		<p>More notes, snapshots and conversations from the journey.</p>
 		<SocialLinks />
 	</section>
+</div>
 </main>

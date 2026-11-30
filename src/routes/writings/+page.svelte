@@ -12,6 +12,7 @@
 	<meta name="description" content="Browse poems, short stories and reflections from SoferBox." />
 </svelte:head>
 
+<main>
 <section class="page-hero">
 	<div class="page-hero-copy">
 		<p class="section-kicker">SoferBox / Complete archive</p>
@@ -31,7 +32,21 @@
 	</div>
 </section>
 
-<main class="writing-page">
+<div class="writing-page">
+	<section class="complete-archive" aria-labelledby="complete-archive-heading">
+		<div class="section-heading">
+			<div>
+				<p class="section-kicker">Find something to keep</p>
+				<h2 id="complete-archive-heading">Search the complete archive.</h2>
+			</div>
+		</div>
+		{#if data.contentError}
+			<p class="content-notice" role="status">{data.contentError}</p>
+		{/if}
+		{#if data.items.length || !data.contentError}
+			<WritingArchive items={data.items} showCategoryFilter />
+		{/if}
+	</section>
 	<div class="archive-grid">
 		{#each writingsData as info, index (info.title)}
 			<a class="archive-card" href={info.link} data-sveltekit-preload-data="tap">
@@ -44,17 +59,5 @@
 			</a>
 		{/each}
 	</div>
-	<section class="complete-archive" aria-labelledby="complete-archive-heading">
-		<div class="section-heading">
-			<div>
-				<p class="section-kicker">Find something to keep</p>
-				<h2 id="complete-archive-heading">Search the complete archive.</h2>
-			</div>
-		</div>
-		{#if data.contentError}
-			<p class="content-notice" role="status">{data.contentError}</p>
-		{:else}
-			<WritingArchive items={data.items} showCategoryFilter />
-		{/if}
-	</section>
+</div>
 </main>
