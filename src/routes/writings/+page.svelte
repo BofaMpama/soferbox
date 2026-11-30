@@ -53,7 +53,8 @@
 		</div>
 		{#if data.contentError}
 			<p class="content-notice" role="status">{data.contentError}</p>
-		{:else}
+		{/if}
+		{#if data.items.length || !data.contentError}
 			<WritingArchive items={data.items} showCategoryFilter />
 		{/if}
 	</section>

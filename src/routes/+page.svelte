@@ -86,6 +86,7 @@
 		</div>
 	</section>
 
+	{#if data.contentError}<p class="content-notice homepage-notice" role="status">{data.contentError}</p>{/if}
 	<section class="recent-section">
 		<div class="section-heading">
 			<div>
@@ -112,8 +113,6 @@
 			<p class="empty-note">New poems are on their way. Check back soon.</p>
 		{/if}
 	</section>
-</main>
-
 <section class="stories-section">
 	<div class="section-heading">
 		<p class="section-kicker">Truth and fiction intertwined</p>
@@ -163,7 +162,7 @@
 					{/if}
 					<h3>{blog.title}</h3>
 					{#if blog.excerpt}<p>{blog.excerpt}</p>{/if}
-					<span>Read the story →</span>
+					<span>Read the reflection →</span>
 				</a>
 			{/each}
 		</div>
@@ -171,3 +170,4 @@
 		<p class="empty-note">A new reflection will be here soon.</p>
 	{/if}
 </section>
+</main>

@@ -1,9 +1,9 @@
 import type { PageServerLoad } from './$types';
 import { requestContentful } from '$lib/contentful';
 import { error } from '@sveltejs/kit';
-import { getAllEntries, getExcerpt, getFeaturedImage } from '$lib/server/writings';
+import { getAllEntries, getWritingPreview, getFeaturedImage } from '$lib/server/writings';
 
-export const load: PageServerLoad = async ({ params }) => {
+export const load: PageServerLoad = async ({ params, setHeaders }) => {
 	const contentTypes = new Map([
 		['poems', 'poem'],
 		['stories', 'story'],
@@ -25,6 +25,7 @@ export const load: PageServerLoad = async ({ params }) => {
 		};
 	}
 
+	setHeaders({ 'cache-control': 'public, max-age=0, s-maxage=60, stale-while-revalidate=300' });
 	return {
 		category: params.category,
 		contentError: null,
@@ -34,7 +35,7 @@ export const load: PageServerLoad = async ({ params }) => {
 			title: item.fields.title as string,
 			slug: item.fields.slug as string,
 			publishedDate: item.sys.createdAt,
-			excerpt: getExcerpt(item.fields.excerpt),
+			excerpt: getWritingPreview(params.category, item.fields.excerpt, item.fields.body),
 			coverImage: getFeaturedImage(
 				item.fields.coverImage ?? item.fields.cover,
 				item.fields.title as string

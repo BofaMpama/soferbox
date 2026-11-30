@@ -6,7 +6,9 @@
 	import { optimizedImage } from '$lib/utils/images';
 
 	let { data }: { data: PageData } = $props();
-	const article = data.article;
+	const article = $derived(data.article);
+	const categoryLabel = $derived(data.category === 'blogs' ? 'reflections' : data.category);
+	$effect(() => { data.canonicalUrl; shareStatus = ''; });
 	let shareStatus = $state('');
 
 	const authorName = 'Bofa Mpama';
@@ -67,11 +69,11 @@
 		}
 	}
 
-	const fallbackShareImageUrl = new URL('/SoferBox-OG.jpg', data.canonicalUrl).href;
+	const fallbackShareImageUrl = $derived(new URL('/SoferBox-OG.jpg', data.canonicalUrl).href);
 
-	const articleShareImageUrl =
-		optimizedImage(article?.coverImage?.url, { width: 1200, height: 630 }) ??
-		fallbackShareImageUrl;
+	const articleShareImageUrl = $derived(
+		optimizedImage(article?.coverImage?.url, { width: 1200, height: 630 }) ?? fallbackShareImageUrl
+	);
 </script>
 
 <svelte:head>
@@ -106,8 +108,8 @@
 		<meta property="article:author" content={authorName} />
 	{/if}
 
-	<meta property="og:image:width" content="1200" />
-	<meta property="og:image:height" content="630" />
+	<meta property="og:image:width" content={article?.coverImage ? "1200" : "1734"} />
+	<meta property="og:image:height" content={article?.coverImage ? "630" : "907"} />
 	<meta property="og:image" content={articleShareImageUrl} />
 	<meta property="og:image:secure_url" content={articleShareImageUrl} />
 	<meta property="og:image:alt" content={article?.coverImage?.alt ?? 'SoferBox'} />
@@ -118,7 +120,7 @@
 
 <main class="article-shell">
 	<a class="article-back" href={`/writings/${data.category}`}>
-		← Back to {data.category}
+		← Back to {categoryLabel}
 	</a>
 
 	{#if data.contentError}
@@ -130,7 +132,7 @@
 			)}
 		</time>
 
-		<span class="article-reading-time">{article.readingTime} min read</span>
+		{#if data.category !== 'poems'}<span class="article-reading-time">{article.readingTime} min read</span>{/if}
 
 		<h1>{article.title}</h1>
 
@@ -138,12 +140,13 @@
 			By <span>{authorName}</span>
 		</p>
 
-		{#if article.excerpt}
-			<p class="article-excerpt">{article.excerpt}</p>
-		{/if}
+		<!-- The excerpt is used for discovery and sharing; the full writing begins below. -->
 
 		{#if article.coverImage}
 			<img
+				class="article-feature-image"
+				width={article.coverImage.width}
+				height={article.coverImage.height}
 				src={optimizedImage(article.coverImage.url, { width: 800, format: 'webp' })}
 				srcset="
 					{optimizedImage(article.coverImage.url, { width: 480, format: 'webp' })} 480w,
@@ -156,7 +159,7 @@
 			/>
 		{/if}
 
-		<article class="article-body">
+		<article class="article-body" class:poetry={data.category === 'poems'}>
 			<!-- Sanitized Contentful rich text is the only HTML rendered here. -->
 			<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 			{@html article.body}
@@ -188,14 +191,26 @@
 			{/if}
 		</section>
 
-		<Comments category={data.category} slug={article.slug} />
+		{#key `${data.category}/${article.slug}`}
+			<Comments category={data.category} slug={article.slug} />
+		{/key}
 
-		{#if data.relatedItems.length}
+		{#await data.adjacent then adjacent}
+			{#if adjacent.older || adjacent.newer}
+				<nav class="article-neighbors" aria-label="Previous and next writings">
+					{#if adjacent.older}<a href={`/writings/${data.category}/${adjacent.older.slug}`}><span>← Older writing</span><strong>{adjacent.older.title}</strong></a>{/if}
+					{#if adjacent.newer}<a href={`/writings/${data.category}/${adjacent.newer.slug}`}><span>Newer writing →</span><strong>{adjacent.newer.title}</strong></a>{/if}
+				</nav>
+			{/if}
+		{/await}
+
+		{#await data.relatedItems then relatedItems}
+		{#if relatedItems.length}
 			<section class="related-section">
 				<h2>More from this shelf</h2>
 
 				<div class="related-list">
-					{#each data.relatedItems as item (item.slug)}
+					{#each relatedItems as item (item.slug)}
 						<a href={`/writings/${data.category}/${item.slug}`}>
 							<div class="related-copy">
 								<strong>{item.title}</strong>
@@ -209,5 +224,6 @@
 				</div>
 			</section>
 		{/if}
+		{/await}
 	{/if}
 </main>

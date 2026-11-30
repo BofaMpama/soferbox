@@ -2,7 +2,7 @@ import type { PageServerLoad } from './$types';
 import { requestContentful } from '$lib/contentful';
 import { getExcerpt, getExcerptLine, getFeaturedImage } from '$lib/server/writings';
 
-export const load: PageServerLoad = async () => {
+export const load: PageServerLoad = async ({ setHeaders }) => {
 	const [poemResult, storyResult, blogResult] = await Promise.all([
 		requestContentful((client) =>
 			client.getEntries({ content_type: 'poem', order: ['-sys.createdAt'], limit: 5 })
@@ -16,6 +16,7 @@ export const load: PageServerLoad = async () => {
 	]);
 
 	const hasContentError = !poemResult.ok || !storyResult.ok || !blogResult.ok;
+	if (!hasContentError) setHeaders({ 'cache-control': 'public, max-age=0, s-maxage=60, stale-while-revalidate=300' });
 
 	return {
 		contentError: hasContentError
