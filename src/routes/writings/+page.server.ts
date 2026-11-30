@@ -1,4 +1,5 @@
 import type { PageServerLoad } from './$types';
+import { error } from '@sveltejs/kit';
 import { requestContentful } from '$lib/contentful';
 import { getAllEntries, getWritingPreview, getFeaturedImage } from '$lib/server/writings';
 
@@ -16,6 +17,7 @@ export const load: PageServerLoad = async ({ setHeaders }) => {
 		}))
 	);
 	const failed = results.find(({ result }) => !result.ok);
+	if (results.every(({ result }) => !result.ok)) error(503, 'The archive is temporarily unavailable.');
 
 	if (!failed) setHeaders({ 'cache-control': 'public, max-age=0, s-maxage=60, stale-while-revalidate=300' });
 	return {

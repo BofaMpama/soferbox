@@ -10,6 +10,16 @@
 	const categoryLabel = $derived(data.category === 'blogs' ? 'reflections' : data.category);
 	$effect(() => { data.canonicalUrl; shareStatus = ''; });
 	let shareStatus = $state('');
+	const articleSchema = $derived(article ? JSON.stringify({
+		'@context': 'https://schema.org', '@type': 'Article',
+		headline: article.title,
+		description: article.excerpt || article.title,
+		url: data.canonicalUrl,
+		mainEntityOfPage: data.canonicalUrl,
+		author: { '@type': 'Person', name: 'Bofa Mpama' },
+		publisher: { '@type': 'Organization', name: 'SoferBox' },
+		inLanguage: 'en', image: articleShareImageUrl
+	}).replaceAll('<', '\\u003c') : '');
 
 	const authorName = 'Bofa Mpama';
 
@@ -105,6 +115,8 @@
 		/>
 
 		<meta property="og:type" content="article" />
+		<!-- eslint-disable-next-line svelte/no-at-html-tags -->
+		{@html `<script type="application/ld+json">${articleSchema}</script>`}
 		<meta property="article:author" content={authorName} />
 	{/if}
 

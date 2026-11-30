@@ -4,6 +4,7 @@ import { documentToHtmlString } from '@contentful/rich-text-html-renderer';
 import type { Document } from '@contentful/rich-text-types';
 import sanitizeHtml from 'sanitize-html';
 import { error } from '@sveltejs/kit';
+import { publicUrl } from '$lib/site';
 import { getWritingPreview, getFeaturedImage, getReadingTime } from '$lib/server/writings';
 
 type RichTextNode = {
@@ -97,7 +98,7 @@ export const load: PageServerLoad = async ({ params, url, setHeaders }) => {
 
 	return {
 		category: params.category,
-		canonicalUrl: new URL(url.pathname, url.origin).href,
+		canonicalUrl: publicUrl(url.pathname),
 		contentError: null,
 		article: {
 			title: item.fields.title as string,

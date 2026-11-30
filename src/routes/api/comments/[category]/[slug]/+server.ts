@@ -84,7 +84,7 @@ export const GET: RequestHandler = async ({ params, fetch }) => {
 	}
 };
 
-export const POST: RequestHandler = async ({ params, request, url, fetch }) => {
+export const POST: RequestHandler = async ({ params, request, url, fetch, getClientAddress }) => {
 	if (!isValidArticle(params.category, params.slug)) {
 		return json({ error: 'Invalid writing page.' }, { status: 400 });
 	}
@@ -133,6 +133,18 @@ export const POST: RequestHandler = async ({ params, request, url, fetch }) => {
 	if (!config) return unavailable();
 
 	try {
+		// Opt in only after the database migration has been applied. Do not persist raw IP addresses.
+		if (env.COMMENT_RATE_LIMIT_SECRET) {
+			const encoder = new TextEncoder();
+			const key = await crypto.subtle.importKey('raw', encoder.encode(env.COMMENT_RATE_LIMIT_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+			const signature = await crypto.subtle.sign('HMAC', key, encoder.encode(getClientAddress()));
+			const fingerprint = Array.from(new Uint8Array(signature), byte => byte.toString(16).padStart(2, '0')).join('');
+			const limit = await fetch(`${config.supabaseUrl}/rest/v1/rpc/consume_comment_attempt`, {
+				method: 'POST', headers: getHeaders(config.secretKey), body: JSON.stringify({ p_fingerprint: fingerprint })
+			});
+			if (!limit.ok) return unavailable();
+			if (await limit.json() !== true) return json({ error: 'Too many comments. Please try again in a few minutes.' }, { status: 429, headers: { 'retry-after': '600', 'cache-control': 'no-store' } });
+		}
 		const response = await fetch(`${config.supabaseUrl}/rest/v1/comments`, {
 			method: 'POST',
 			headers: {

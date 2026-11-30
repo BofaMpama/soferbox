@@ -17,6 +17,7 @@
 			<a href="/writings">All writings</a>
 			<a href="/about">About</a>
 			<a href="/contact">Contact</a>
+			<a href="/rss.xml">RSS feed</a>
 		</nav>
 		<a class="footer-email" href="mailto:contact.soferboxauthor@gmail.com">
 			contact.soferboxauthor@gmail.com

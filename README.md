@@ -53,3 +53,11 @@ pnpm check
 pnpm build
 pnpm preview
 ```
+
+## Preview and release settings
+
+The canonical public origin is set in `src/lib/site.ts`. Update that file and `static/robots.txt` if the production domain changes. Preview hosts are marked noindex. The dynamic sitemap and RSS feed depend on the published Contentful collections.
+
+### Optional database-backed comment throttling
+
+Before enabling it, run `supabase/comment-rate-limit.sql` in Supabase, configure a strong random server-only `COMMENT_RATE_LIMIT_SECRET` on the deployment, and schedule the documented expired-record deletion. This allows five submissions per ten minutes per pseudonymous fingerprint, shared across serverless instances. With no secret, the existing moderation and honeypot remain active; throttling is not enabled. Test on a preview database first. Never expose the secret or grant the rate-limit table to public roles.

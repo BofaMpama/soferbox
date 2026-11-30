@@ -17,13 +17,7 @@ export const load: PageServerLoad = async ({ params, setHeaders }) => {
 
 	const result = await requestContentful((client) => getAllEntries(client, contentType));
 
-	if (!result.ok) {
-		return {
-			category: params.category,
-			items: [],
-			contentError: result.error
-		};
-	}
+	if (!result.ok) error(503, result.error);
 
 	setHeaders({ 'cache-control': 'public, max-age=0, s-maxage=60, stale-while-revalidate=300' });
 	return {
