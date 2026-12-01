@@ -21,3 +21,13 @@ Thumbs.db
 # Vite
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
+
+# Derived from the approved brand source at build time
+/static/brand/logo-light.png
+/static/brand/logo-dark.png
+/static/brand/icon.png
+/static/brand/favicon.png
+/static/brand/logo-monochrome.png
+/static/brand/share.png
+
+/static/brand/share-v2.png

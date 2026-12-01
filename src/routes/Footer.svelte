@@ -1,14 +1,11 @@
 <script lang="ts">
+	import Brand from '$lib/components/Brand.svelte';
 	import SocialLinks from '$lib/components/SocialLinks.svelte';
 </script>
 
 <footer class="site-footer">
 	<div class="footer-top">
-		<a class="footer-brand" href="/">
-			Sofer<span class="brand-accent">Box</span><span class="brand-period" aria-hidden="true"
-				>.</span
-			>
-		</a>
+		<Brand large />
 		<p>A little box for words worth keeping.</p>
 	</div>
 	<SocialLinks compact />
@@ -27,18 +24,6 @@
 </footer>
 
 <style>
-	.footer-brand {
-		font-family: Georgia, 'Times New Roman', serif;
-		font-size: clamp(2.5rem, 6vw, 4.5rem);
-		letter-spacing: -0.07em;
-		text-decoration: none;
-	}
-
-	.brand-accent,
-	.brand-period {
-		color: var(--yellow);
-	}
-
 	.site-footer {
 		width: 100%;
 		min-width: 0;

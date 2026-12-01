@@ -5,8 +5,9 @@ import type { Document } from '@contentful/rich-text-types';
 import sanitizeHtml from 'sanitize-html';
 import { error } from '@sveltejs/kit';
 import { publicUrl } from '$lib/site';
+import { getShareImage } from '$lib/utils/share-image';
 import { uniqueRecommendations } from '$lib/writing-navigation';
-import { getWritingPreview, getFeaturedImage, getReadingTime, getAudioRecording, getExcerpt, getThemes } from '$lib/server/writings';
+import { getWritingPreview, getWritingCover, getReadingTime, getAudioRecording, getExcerpt, getThemes } from '$lib/server/writings';
 
 type RichTextNode = {
 	nodeType?: string;
@@ -81,10 +82,14 @@ export const load: PageServerLoad = async ({ params, url, setHeaders }) => {
 		}) : null;
 		return { older: toLink(older.ok ? older.data.items[0] : undefined), newer: toLink(newer.ok ? newer.data.items[0] : undefined) };
 	});
-	const navigation = Promise.all([adjacent, relatedItems]).then(([neighbors, recommendations]) => {
+	const navigationTask = Promise.all([adjacent, relatedItems]).then(([neighbors, recommendations]) => {
 		const related = uniqueRecommendations(params.slug, neighbors, recommendations);
 		return { ...neighbors, related };
-	});
+	}).catch(() => ({ older: null, newer: null, related: [] }));
+	// Optional navigation should never break a direct article request.
+	let navigationTimer: ReturnType<typeof setTimeout> | undefined;
+	const navigation = await Promise.race([navigationTask, new Promise<{ older: null; newer: null; related: [] }>(resolve => { navigationTimer = setTimeout(() => resolve({ older: null, newer: null, related: [] }), 1800); })]);
+	if (navigationTimer) clearTimeout(navigationTimer);
 	setHeaders({ 'cache-control': 'public, max-age=0, s-maxage=60, stale-while-revalidate=300' });
 
 	const body = item.fields.body as Document | undefined;
@@ -101,16 +106,20 @@ export const load: PageServerLoad = async ({ params, url, setHeaders }) => {
 		}
 	}
 
+	const title = String(item.fields.title ?? 'Untitled writing');
+	const canonicalUrl = publicUrl(url.pathname);
+	const coverImage = getWritingCover(item.fields, title);
+	const excerpt = getWritingPreview(params.category, item.fields.excerpt, body);
+	const shareImage = getShareImage(coverImage, url.origin);
+	const articleSchema = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Article', headline: title, description: excerpt || title, url: canonicalUrl, mainEntityOfPage: canonicalUrl, author: { '@type': 'Person', name: 'Bofa Mpama' }, image: shareImage.url }).replaceAll('<', '\\u003c');
 	return {
+		shareImage, articleSchema,
 		category: params.category,
-		canonicalUrl: publicUrl(url.pathname),
+		canonicalUrl,
 		contentError: null,
 		article: {
-			title: item.fields.title as string,
-			coverImage: getFeaturedImage(
-				item.fields.coverImage ?? item.fields.cover,
-				item.fields.title as string
-			),
+			title,
+			coverImage,
 			readingTime: getReadingTime(body),
 			audio: getAudioRecording(item.fields.audioRecording),
 			authorNote: getExcerpt(item.fields.authorNote),
@@ -147,7 +156,7 @@ export const load: PageServerLoad = async ({ params, url, setHeaders }) => {
 			}),
 			slug: item.fields.slug as string,
 			publishedDate: item.sys.createdAt,
-			excerpt: getWritingPreview(params.category, item.fields.excerpt, body)
+			excerpt
 		},
 		navigation
 	};
