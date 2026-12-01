@@ -1904,3 +1904,46 @@
 .reading-focus { padding-top:var(--space-8); }
 .reading-tool { border-radius:var(--radius-control); }
 .reading-focus .article-themes { display:none; }
+
+/* Editorial controls: quiet, compact and consistent across collections. */
+.reader-toolbar { display:flex; align-items:center; justify-content:space-between; gap:.75rem; flex-wrap:wrap; margin:1.5rem 0; padding:.5rem 0; border-block-start:1px solid var(--line); }
+.reader-actions,.reader-size-control { display:flex; align-items:center; gap:.25rem; }
+.reader-action,.reader-size-control button,.archive-tabs button,.archive-quiet-action { min-height:44px; display:inline-flex; align-items:center; justify-content:center; gap:.45rem; border:0; border-radius:5px; background:transparent; color:var(--ink); font:500 .88rem/1.25 var(--font-interface); cursor:pointer; padding:.5rem .7rem; }
+.reader-action svg,.archive-tabs svg,.archive-quiet-action svg,.archive-searchbar svg { width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round; }
+.reader-action svg.filled { fill:var(--blue-deep);stroke:var(--blue-deep); }
+.reader-action[aria-pressed="true"],.archive-tabs button[aria-pressed="true"] { background:#e2e8df; color:#205560; }
+.reader-action:hover,.reader-size-control button:hover,.archive-tabs button:hover,.archive-quiet-action:hover { background:rgba(24,43,48,.07); }
+.reader-size-control { border:1px solid var(--line); border-radius:6px; gap:0; padding-inline:.2rem; }
+.reader-size-control button { min-width:44px; padding:.3rem; font-size:1.2rem; }
+.reader-size-control button.size-current { min-width:3.25rem; font-size:.78rem; font-variant-numeric:tabular-nums; }
+.reader-size-control button:disabled,.archive-quiet-action:disabled { opacity:.36; cursor:default; }
+.size-label { font:600 .95rem var(--font-editorial); padding-inline:.55rem; }
+.archive-discovery { display:grid; gap:1rem; margin:0 0 1rem; min-width:0; }
+.archive-searchbar { display:flex; align-items:center; gap:.7rem; min-width:0; padding:.35rem .35rem .35rem .9rem; background:#faf8f0; border:1px solid var(--line); border-radius:7px; }
+.archive-searchbar:focus-within { border-color:var(--blue-deep); }
+.archive-searchbar > svg { color:var(--blue-deep); width:20px;height:20px; }
+.archive-searchbar input { border:0; background:transparent; flex:1; min-width:0; width:100%; padding:.65rem 0; color:var(--ink); font:400 1rem var(--font-interface); box-shadow:none; }
+.archive-searchbar input:focus { outline:none; box-shadow:none; }
+.archive-searchbar button { border:0; background:var(--ink); color:var(--paper); border-radius:5px; padding:.65rem 1.05rem; min-height:44px; font:600 .87rem var(--font-interface); cursor:pointer; }
+.archive-searchbar button:hover { background:#2d4a51; }
+.archive-filterbar { display:flex; justify-content:space-between; align-items:center; gap:.75rem; flex-wrap:wrap; border-bottom:1px solid var(--line); padding-bottom:.65rem; }
+.archive-tabs,.archive-options,.archive-summary,.archive-summary > div { display:flex; align-items:center; flex-wrap:wrap; gap:.4rem; min-width:0; }
+.archive-tabs button { padding:.55rem .8rem; white-space:nowrap; }
+.archive-tabs button[aria-pressed="true"]:not(.saved-tab) { background:var(--ink); color:var(--paper); }
+.archive-tabs .saved-tab { margin-inline-start:.15rem; }
+.archive-select { position:relative; display:inline-flex; max-width:100%; }
+.archive-select::after { content:""; width:7px;height:7px;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink); transform:rotate(45deg); position:absolute;right:12px;top:calc(50% - 5px);pointer-events:none; }
+.archive-select select { appearance:none; background:transparent; border:1px solid var(--line); border-radius:5px; padding:.6rem 2rem .6rem .75rem; min-height:44px; max-width:100%; color:var(--ink); font:500 .85rem var(--font-interface); }
+.archive-summary { justify-content:space-between; margin:0 0 1rem; }
+.archive-summary .archive-result-count { margin:0; font-weight:400; }
+.archive-quiet-action { color:#245963; font-size:.83rem; }
+@media(max-width:480px) {
+ .reader-toolbar { gap:.35rem; }
+ .reader-action { padding:.45rem .4rem; }
+ .reader-size-control button { min-width:44px; }
+ .size-label { display:none; }
+ .archive-tabs { width:100%; }
+ .archive-tabs button { padding:.5rem .65rem; }
+ .archive-options { width:100%; }
+ .archive-summary { gap:.25rem; }
+}

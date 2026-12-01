@@ -2,6 +2,7 @@
 <script lang="ts">
 	import '$lib/css/homepage.css';
 	import Comments from '$lib/components/Comments.svelte';
+	import SocialImage from '$lib/components/SocialImage.svelte';
 	import AuthorAudio from '$lib/components/AuthorAudio.svelte';
 	import { readSaved, toggleSaved, writingKey } from '$lib/bookmarks';
 	import type { PageData } from './$types';
@@ -14,7 +15,9 @@
 	let shareStatus = $state('');
 	let saved = $state(false);
 	let bookmarkStatus = $state('');
+	const sizes = [0.9, 1, 1.15, 1.3];
 	let textSize = $state(1);
+	const sizeIndex = $derived(sizes.indexOf(textSize));
 	let focusMode = $state(false);
 	function refreshSaved() { saved = Boolean(article && readSaved().some(entry => writingKey(entry) === writingKey({ category: data.category, slug: article.slug }))); }
 	function bookmark() {
@@ -34,16 +37,8 @@
 		textSize = size;
 		try { localStorage.setItem('soferbox:reading-size', String(size)); } catch { /* Optional storage. */ }
 	}
-	const articleSchema = $derived(article ? JSON.stringify({
-		'@context': 'https://schema.org', '@type': 'Article',
-		headline: article.title,
-		description: article.excerpt || article.title,
-		url: data.canonicalUrl,
-		mainEntityOfPage: data.canonicalUrl,
-		author: { '@type': 'Person', name: 'Bofa Mpama' },
-		publisher: { '@type': 'Organization', name: 'SoferBox' },
-		inLanguage: 'en', image: articleShareImageUrl
-	}).replaceAll('<', '\\u003c') : '');
+	const articleSchema = $derived(data.articleSchema);
+	const shareImage = $derived(data.shareImage);
 
 	const authorName = 'Bofa Mpama';
 
@@ -93,7 +88,8 @@
 		try {
 			await navigator.share({
 				title: `${pieceTitle} — By ${authorName} | SoferBox`,
-				text: `Read "${pieceTitle}" by ${authorName} on SoferBox:\n${data.canonicalUrl}`
+				text: `Read "${pieceTitle}" by ${authorName} on SoferBox`,
+				url: data.canonicalUrl
 			});
 			shareStatus = '';
 		} catch (error) {
@@ -103,11 +99,6 @@
 		}
 	}
 
-	const fallbackShareImageUrl = $derived(new URL('/SoferBox-OG.jpg', data.canonicalUrl).href);
-
-	const articleShareImageUrl = $derived(
-		optimizedImage(article?.coverImage?.url, { width: 1200, height: 630 }) ?? fallbackShareImageUrl
-	);
 </script>
 
 <svelte:head>
@@ -144,15 +135,9 @@
 		<meta property="article:author" content={authorName} />
 	{/if}
 
-	<meta property="og:image:width" content={article?.coverImage ? "1200" : "1734"} />
-	<meta property="og:image:height" content={article?.coverImage ? "630" : "907"} />
-	<meta property="og:image" content={articleShareImageUrl} />
-	<meta property="og:image:secure_url" content={articleShareImageUrl} />
-	<meta property="og:image:alt" content={article?.coverImage?.alt ?? 'SoferBox'} />
-	<meta name="twitter:image" content={articleShareImageUrl} />
-	<meta name="twitter:image:alt" content={article?.coverImage?.alt ?? 'SoferBox'} />
 	<meta property="og:url" content={data.canonicalUrl} />
 </svelte:head>
+<SocialImage image={shareImage} />
 
 <svelte:window onstorage={refreshSaved} onkeydown={(event) => { if (event.key === 'Escape') focusMode = false; }} />
 <main class="article-shell" class:reading-focus={focusMode} style:--reading-scale={textSize}>
@@ -164,9 +149,7 @@
 		<p class="content-notice" role="status">{data.contentError}</p>
 	{:else if article}
 		<time class="article-date" datetime={article.publishedDate}>
-			{new Intl.DateTimeFormat('en', { dateStyle: 'long' }).format(
-				new Date(article.publishedDate)
-			)}
+			{Number.isFinite(Date.parse(article.publishedDate)) ? new Intl.DateTimeFormat('en', { dateStyle: 'long' }).format(new Date(article.publishedDate)) : ''}
 		</time>
 
 		{#if data.category !== 'poems'}<span class="article-reading-time">{article.readingTime} min read</span>{/if}
@@ -177,10 +160,17 @@
 			By <span>{authorName}</span>
 		</p>
 
-		<div class="reading-tools" aria-label="Reading preferences">
-			<button type="button" class="reading-tool" aria-pressed={saved} onclick={bookmark}>{saved ? '✓ Saved' : '♡ Save writing'}</button>
-			<button type="button" class="reading-tool" aria-pressed={focusMode} onclick={() => (focusMode = !focusMode)}>{focusMode ? 'Exit focus mode' : 'Focus mode'}</button>
-			<label class="reading-size">Text size <select value={textSize} onchange={(event) => changeSize(Number(event.currentTarget.value))}><option value={0.9}>Small</option><option value={1}>Default</option><option value={1.15}>Large</option><option value={1.3}>Largest</option></select></label>
+		<div class="reader-toolbar" role="group" aria-label="Reading preferences">
+			<div class="reader-actions">
+				<button type="button" class="reader-action" aria-pressed={saved} onclick={bookmark}><svg viewBox="0 0 24 24" aria-hidden="true" class:filled={saved}><path d="M6 4h12v16l-6-4-6 4Z"/></svg><span>{saved ? 'Saved' : 'Save'}</span></button>
+				<button type="button" class="reader-action" aria-pressed={focusMode} onclick={() => (focusMode = !focusMode)}><svg viewBox="0 0 24 24" aria-hidden="true">{#if focusMode}<path d="M4 9h5V4m11 5h-5V4M4 15h5v5m11-5h-5v5"/>{:else}<path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/>{/if}</svg><span>{focusMode ? 'Exit focus' : 'Focus'}</span></button>
+			</div>
+			<div class="reader-size-control" role="group" aria-label="Text size">
+				<span class="size-label" aria-hidden="true">Aa</span>
+				<button type="button" aria-label="Decrease text size" disabled={sizeIndex <= 0} onclick={() => changeSize(sizes[sizeIndex - 1])}>−</button>
+				<button type="button" class="size-current" aria-label="Reset text size" title="Reset to default" onclick={() => changeSize(1)}>{Math.round(textSize * 100)}%</button>
+				<button type="button" aria-label="Increase text size" disabled={sizeIndex >= sizes.length - 1} onclick={() => changeSize(sizes[sizeIndex + 1])}>+</button>
+			</div>
 		</div>
 		{#if bookmarkStatus}<p class="reading-feedback" role="status">{bookmarkStatus}</p>{/if}
 		{#if article.themes.length}<div class="article-themes" aria-label="Themes">{#each article.themes as theme (theme)}<a href={`/writings?theme=${encodeURIComponent(theme)}`}>{theme}</a>{/each}</div>{/if}
