@@ -2,6 +2,9 @@
 <script lang="ts">
 	import '$lib/css/homepage.css';
 	import Comments from '$lib/components/Comments.svelte';
+	import SocialImage from '$lib/components/SocialImage.svelte';
+	import { getShareImage } from '$lib/utils/share-image';
+	import { page } from '$app/state';
 	import AuthorAudio from '$lib/components/AuthorAudio.svelte';
 	import { readSaved, toggleSaved, writingKey } from '$lib/bookmarks';
 	import type { PageData } from './$types';
@@ -105,11 +108,8 @@
 		}
 	}
 
-	const fallbackShareImageUrl = $derived(new URL('/brand/share.png', data.canonicalUrl).href);
-
-	const articleShareImageUrl = $derived(
-		optimizedImage(article?.coverImage?.url, { width: 1200, height: 630 }) ?? fallbackShareImageUrl
-	);
+	const shareImage = $derived(getShareImage(article?.coverImage ?? null, page.url.origin));
+	const articleShareImageUrl = $derived(shareImage.url);
 </script>
 
 <svelte:head>
@@ -146,15 +146,9 @@
 		<meta property="article:author" content={authorName} />
 	{/if}
 
-	<meta property="og:image:width" content="1200" />
-	<meta property="og:image:height" content="630" />
-	<meta property="og:image" content={articleShareImageUrl} />
-	<meta property="og:image:secure_url" content={articleShareImageUrl} />
-	<meta property="og:image:alt" content={article?.coverImage?.alt ?? 'SoferBox'} />
-	<meta name="twitter:image" content={articleShareImageUrl} />
-	<meta name="twitter:image:alt" content={article?.coverImage?.alt ?? 'SoferBox'} />
 	<meta property="og:url" content={data.canonicalUrl} />
 </svelte:head>
+<SocialImage image={shareImage} />
 
 <svelte:window onstorage={refreshSaved} onkeydown={(event) => { if (event.key === 'Escape') focusMode = false; }} />
 <main class="article-shell" class:reading-focus={focusMode} style:--reading-scale={textSize}>

@@ -6,7 +6,7 @@ import sanitizeHtml from 'sanitize-html';
 import { error } from '@sveltejs/kit';
 import { publicUrl } from '$lib/site';
 import { uniqueRecommendations } from '$lib/writing-navigation';
-import { getWritingPreview, getFeaturedImage, getReadingTime, getAudioRecording, getExcerpt, getThemes } from '$lib/server/writings';
+import { getWritingPreview, getWritingCover, getReadingTime, getAudioRecording, getExcerpt, getThemes } from '$lib/server/writings';
 
 type RichTextNode = {
 	nodeType?: string;
@@ -107,8 +107,8 @@ export const load: PageServerLoad = async ({ params, url, setHeaders }) => {
 		contentError: null,
 		article: {
 			title: item.fields.title as string,
-			coverImage: getFeaturedImage(
-				item.fields.coverImage ?? item.fields.cover,
+			coverImage: getWritingCover(
+				item.fields,
 				item.fields.title as string
 			),
 			readingTime: getReadingTime(body),

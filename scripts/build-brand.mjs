@@ -23,3 +23,11 @@ render('icon.png',180,164,(x,y)=>pixel(x+298,y+233));
 render('favicon.png',192,192,(x,y)=>onBackground(pixel(x+292,y+219),ink));
 render('logo-monochrome.png',604,164,(x,y)=>{const v=pixel(x+298,y+233);return [...(x+298>=485?ink:(v[0]+v[1]+v[2]>450?cream:ink)),v[3]];});
 render('share.png',1200,630,(x,y)=>onBackground(pixel(x,y),cream));
+// The social card is a larger, centered view of the approved master, with no board labels or rules.
+// Composite before bilinear interpolation so transparent edges do not create dark halos.
+render('share-v2.png',1200,630,(x,y)=>{
+	const sx=(x-599.5)/1.4+599.5, sy=(y-314.5)/1.4+314.5;
+	const ix=Math.floor(sx),iy=Math.floor(sy),fx=sx-ix,fy=sy-iy;
+	const q=[onBackground(pixel(ix,iy),cream),onBackground(pixel(ix+1,iy),cream),onBackground(pixel(ix,iy+1),cream),onBackground(pixel(ix+1,iy+1),cream)];
+	return [0,1,2].map(i=>Math.round(q[0][i]*(1-fx)*(1-fy)+q[1][i]*fx*(1-fy)+q[2][i]*(1-fx)*fy+q[3][i]*fx*fy)).concat(255);
+});

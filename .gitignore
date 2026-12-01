@@ -29,3 +29,5 @@ vite.config.ts.timestamp-*
 /static/brand/favicon.png
 /static/brand/logo-monochrome.png
 /static/brand/share.png
+
+/static/brand/share-v2.png

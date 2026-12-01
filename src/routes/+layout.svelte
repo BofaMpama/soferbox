@@ -4,6 +4,8 @@
 	import { page } from '$app/state';
 	import RetroHeader from './RetroHeader.svelte';
 	import Footer from './Footer.svelte';
+	import SocialImage from '$lib/components/SocialImage.svelte';
+	import { getShareImage } from '$lib/utils/share-image';
 	import { dev } from '$app/environment';
 	import { publicUrl, SITE_ORIGIN } from '$lib/site';
 	import { injectAnalytics } from '@vercel/analytics/sveltekit';
@@ -11,7 +13,7 @@
 
 	let { children } = $props();
 	let isNavigating = $state(false);
-	let shareImageUrl = $derived(publicUrl('/brand/share.png'));
+	let defaultShareImage = $derived(getShareImage(null, page.url.origin));
 	let canonicalUrl = $derived(publicUrl(page.url.pathname));
 	let hasArticleShareImage = $derived(
 		/^\/writings\/(?:poems|stories|blogs)\/[^/]+\/?$/.test(page.url.pathname)
@@ -36,16 +38,15 @@
 	{#if page.url.origin !== SITE_ORIGIN}<meta name="robots" content="noindex, nofollow" />{/if}
 	<meta property="og:site_name" content="SoferBox" />
 	{#if !hasArticleShareImage}
-		<meta property="og:image" content={shareImageUrl} />
-		<meta property="og:image:secure_url" content={shareImageUrl} />
-		<meta property="og:image:type" content="image/png" />
-		<meta property="og:image:width" content="1200" />
-		<meta property="og:image:height" content="630" />
-		<meta property="og:image:alt" content="SoferBox" />
-		<meta name="twitter:image" content={shareImageUrl} />
-		<meta name="twitter:image:alt" content="SoferBox" />
+		<meta property="og:type" content="website" />
+		<meta property="og:url" content={canonicalUrl} />
+		<meta property="og:title" content="SoferBox — a home for words worth keeping" />
+		<meta property="og:description" content="Poems, short stories and reflections, gathered in one little corner of the internet." />
+		<meta name="twitter:title" content="SoferBox — a home for words worth keeping" />
+		<meta name="twitter:description" content="Poems, short stories and reflections, gathered in one little corner of the internet." />
 	{/if}
 </svelte:head>
+{#if !hasArticleShareImage}<SocialImage image={defaultShareImage} />{/if}
 
 {#if isNavigating}
 	<div class="navigation-loading" role="status" aria-live="polite">
