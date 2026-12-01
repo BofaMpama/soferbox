@@ -29,16 +29,16 @@
 		fullSearch?: string;
 	} = $props();
 
-	let searchTerm = $state('');
-	let selectedTheme = $state<string | null>(null);
-	let savedOnly = $state(false);
+	let queryInput = $state('');
+	$effect(() => { queryInput = fullSearch; });
+		let savedOnly = $state(false);
 	let savedKeys = $state<string[]>([]);
 	let themeFromUrl = $derived(page.url.searchParams.get('theme') ?? '');
-	let theme = $derived(selectedTheme ?? themeFromUrl);
+	let theme = $derived(themeFromUrl);
 	let themes = $derived([...new Set([...items.flatMap(item => item.themes), ...(themeFromUrl ? [themeFromUrl] : [])])].sort((a,b) => a.localeCompare(b)));
 	function refreshSaved() { savedKeys = readSaved().map(writingKey); }
 	function selectTheme(value: string) {
-		selectedTheme = value; limit = 12;
+		limit = 12;
 		if (themeFromUrl || value) {
 			const next = new URL(page.url); next.searchParams.delete('theme');
 			if (value) next.searchParams.set('theme', value);
@@ -60,7 +60,6 @@
 	onMount(() => {
 		try {
 			const saved = JSON.parse(sessionStorage.getItem(storageKey) ?? '{}');
-			if (typeof saved.searchTerm === 'string') searchTerm = saved.searchTerm;
 			if (['', 'poems', 'stories', 'blogs'].includes(saved.selectedCategory)) selectedCategory = saved.selectedCategory;
 			if (['newest', 'oldest', 'title'].includes(saved.sortOrder)) sortOrder = saved.sortOrder;
 			if (Number.isInteger(saved.limit) && saved.limit >= 12 && saved.limit <= items.length + 12) limit = saved.limit;
@@ -68,10 +67,21 @@
 		restored = true;
 	});
 	$effect(() => {
-		const state = JSON.stringify({ searchTerm, selectedCategory, sortOrder, limit });
+		const state = JSON.stringify({ selectedCategory, sortOrder, limit });
 		if (restored) { try { sessionStorage.setItem(storageKey, state); } catch { /* Storage is optional. */ } }
 	});
-	function resetFilters() { searchTerm = ''; selectedCategory = ''; sortOrder = 'newest'; savedOnly = false; selectTheme(''); limit = 12; }
+	function resetFilters() {
+		queryInput = ''; selectedCategory = ''; sortOrder = 'newest'; savedOnly = false; limit = 12;
+		void goto(page.url.pathname, { noScroll: true, keepFocus: true });
+	}
+	function submitSearch(event: SubmitEvent) {
+		event.preventDefault();
+		const next = new URL(page.url);
+		const q = queryInput.trim();
+		if (q) next.searchParams.set('q', q); else next.searchParams.delete('q');
+		limit = 12;
+		void goto(next, { noScroll: true, keepFocus: true });
+	}
 
 	const categoryNames: Record<string, string> = {
 		poems: 'Poems',
@@ -80,14 +90,10 @@
 	};
 
 	const visibleItems = $derived.by(() => {
-		const query = searchTerm.trim().toLocaleLowerCase();
 		return items
 			.filter((item) => !activeCategory || item.category === activeCategory)
 			.filter(item => !theme || item.themes.includes(theme))
 			.filter(item => !savedOnly || savedKeys.includes(writingKey(item)))
-			.filter(
-				(item) => !query || `${item.title} ${item.excerpt}`.toLocaleLowerCase().includes(query)
-			)
 			.slice()
 			.sort((first, second) => {
 				if (sortOrder === 'title') return first.title.localeCompare(second.title);
@@ -98,48 +104,37 @@
 </script>
 
 <svelte:window onstorage={refreshSaved} />
-<form class="full-search" method="GET" action={page.url.pathname}>
-	{#if theme}<input type="hidden" name="theme" value={theme} />{/if}
-	<label for="full-search-query">Search within the writings</label>
-	<div><input id="full-search-query" name="q" type="search" value={fullSearch} placeholder="Find a word or phrase in the full text…" maxlength="120" /><button class="reading-tool" type="submit">Search text</button>{#if fullSearch}<a href={page.url.pathname}>Clear text search</a>{/if}</div>
-</form>
-{#if fullSearch}<p class="archive-result-count">Full-text results for “{fullSearch}”</p>{/if}
-<div class="archive-controls">
-	<label>
-		<span>Search titles and excerpts</span>
-		<input bind:value={searchTerm} oninput={() => (limit = 12)} type="search" placeholder="Search writings…" />
-	</label>
-	{#if showCategoryFilter}
-		<label>
-			<span>Collection</span>
-			<select bind:value={selectedCategory} onchange={() => (limit = 12)}>
-				<option value="">All collections</option>
+<section class="archive-discovery" aria-label="Find a writing">
+	<form class="archive-searchbar" method="GET" action={page.url.pathname} onsubmit={submitSearch}>
+		{#if theme}<input type="hidden" name="theme" value={theme} />{/if}
+		<label class="visually-hidden" for="archive-query">Search titles and full text</label>
+		<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
+		<input id="archive-query" name="q" type="search" bind:value={queryInput} placeholder="Search writings…" maxlength="120" />
+		<button type="submit">Search</button>
+	</form>
+	<div class="archive-filterbar">
+		<div class="archive-tabs" role="group" aria-label="Writing collection">
+			{#if showCategoryFilter}
+				<button type="button" aria-pressed={selectedCategory === ''} onclick={() => { selectedCategory = ''; limit = 12; }}>All</button>
 				{#each Object.entries(categoryNames) as [category, name] (category)}
-					<option value={category}>{name}</option>
+					<button type="button" aria-pressed={selectedCategory === category} onclick={() => { selectedCategory = category; limit = 12; }}>{name}</button>
 				{/each}
-			</select>
-		</label>
-	{/if}
-	<label>
-		<span>Sort by</span>
-		<select bind:value={sortOrder} onchange={() => (limit = 12)}>
-			<option value="newest">Newest first</option>
-			<option value="oldest">Oldest first</option>
-			<option value="title">Title</option>
-		</select>
-	</label>
+			{/if}
+			<button type="button" class="saved-tab" aria-pressed={savedOnly} onclick={() => { savedOnly = !savedOnly; limit = 12; }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4Z"/></svg>Saved</button>
+		</div>
+		<div class="archive-options">
+			{#if themes.length}<label class="archive-select"><span class="visually-hidden">Theme</span><select value={theme} onchange={event => selectTheme(event.currentTarget.value)}><option value="">All themes</option>{#each themes as tag (tag)}<option value={tag}>{tag}</option>{/each}</select></label>{/if}
+			<label class="archive-select"><span class="visually-hidden">Sort writings</span><select bind:value={sortOrder} onchange={() => (limit = 12)}><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="title">Title A–Z</option></select></label>
+		</div>
+	</div>
+</section>
+<div class="archive-summary">
+	<p class="archive-result-count" aria-live="polite">{visibleItems.length} {visibleItems.length === 1 ? 'writing' : 'writings'}{#if fullSearch} matching “{fullSearch}”{/if}</p>
+	<div>
+		{#if fullSearch || selectedCategory || theme || savedOnly || sortOrder !== 'newest'}<button class="archive-quiet-action" type="button" onclick={resetFilters}>Clear filters</button>{/if}
+		<button class="archive-quiet-action" type="button" disabled={!visibleItems.length} onclick={randomWriting}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3c5 0 7 12 12 12h3m-4-4 4 4-4 4M3 18h3c2 0 3-2 4-4m4-4c1-2 2-4 4-4h3m-4-4 4 4-4 4"/></svg>Surprise me</button>
+	</div>
 </div>
-<div class="archive-extra-controls">
-	{#if themes.length}<label>Theme <select value={theme} onchange={event => selectTheme(event.currentTarget.value)}><option value="">All themes</option>{#each themes as tag (tag)}<option value={tag}>{tag}</option>{/each}</select></label>{/if}
-	<button class="reading-tool" type="button" aria-pressed={savedOnly} onclick={() => { savedOnly = !savedOnly; limit = 12; }}>{savedOnly ? '✓ Saved only' : 'Saved writings'}</button>
-	<button class="reading-tool" type="button" disabled={!visibleItems.length} onclick={randomWriting}>Open at random ↗</button>
-</div>
-{#if searchTerm || selectedCategory || theme || savedOnly || sortOrder !== 'newest'}<button type="button" class="archive-reset" onclick={resetFilters}>Clear filters</button>{/if}
-
-<p class="archive-result-count" aria-live="polite">
-	{visibleItems.length}
-	{visibleItems.length === 1 ? 'piece' : 'pieces'}
-</p>
 
 {#if visibleItems.length}
 	<div class="writing-grid">
@@ -174,7 +169,7 @@
 	{#if visibleItems.length > limit}<button type="button" class="archive-load-more" onclick={() => (limit += 12)}>Show more writings ({visibleItems.length - limit} remaining)</button>{/if}
 {:else}
 	<p class="empty-note">
-		{searchTerm || selectedCategory || theme || savedOnly || fullSearch
+		{selectedCategory || theme || savedOnly || fullSearch
 			? 'No writings match those filters. Try another search.'
 			: 'Nothing on this shelf just yet. Please check back soon.'}
 	</p>

@@ -157,3 +157,7 @@ button {
 
 body:has(.reading-focus) .site-header { position:static; }
 body:has(.reading-focus) .site-footer { display:none; }
+
+/* Keep focus visible without overlapping browser-native focus rings. */
+:where(button,a,input,select,textarea,summary):focus-visible { outline:2px solid #2d7280; outline-offset:3px; }
+.site-header :focus-visible,.site-footer :focus-visible { outline-color:var(--yellow); }

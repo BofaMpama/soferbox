@@ -14,7 +14,9 @@
 	let shareStatus = $state('');
 	let saved = $state(false);
 	let bookmarkStatus = $state('');
+	const sizes = [0.9, 1, 1.15, 1.3];
 	let textSize = $state(1);
+	const sizeIndex = $derived(sizes.indexOf(textSize));
 	let focusMode = $state(false);
 	function refreshSaved() { saved = Boolean(article && readSaved().some(entry => writingKey(entry) === writingKey({ category: data.category, slug: article.slug }))); }
 	function bookmark() {
@@ -177,10 +179,17 @@
 			By <span>{authorName}</span>
 		</p>
 
-		<div class="reading-tools" aria-label="Reading preferences">
-			<button type="button" class="reading-tool" aria-pressed={saved} onclick={bookmark}>{saved ? '✓ Saved' : '♡ Save writing'}</button>
-			<button type="button" class="reading-tool" aria-pressed={focusMode} onclick={() => (focusMode = !focusMode)}>{focusMode ? 'Exit focus mode' : 'Focus mode'}</button>
-			<label class="reading-size">Text size <select value={textSize} onchange={(event) => changeSize(Number(event.currentTarget.value))}><option value={0.9}>Small</option><option value={1}>Default</option><option value={1.15}>Large</option><option value={1.3}>Largest</option></select></label>
+		<div class="reader-toolbar" role="group" aria-label="Reading preferences">
+			<div class="reader-actions">
+				<button type="button" class="reader-action" aria-pressed={saved} onclick={bookmark}><svg viewBox="0 0 24 24" aria-hidden="true" class:filled={saved}><path d="M6 4h12v16l-6-4-6 4Z"/></svg><span>{saved ? 'Saved' : 'Save'}</span></button>
+				<button type="button" class="reader-action" aria-pressed={focusMode} onclick={() => (focusMode = !focusMode)}><svg viewBox="0 0 24 24" aria-hidden="true">{#if focusMode}<path d="M4 9h5V4m11 5h-5V4M4 15h5v5m11-5h-5v5"/>{:else}<path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/>{/if}</svg><span>{focusMode ? 'Exit focus' : 'Focus'}</span></button>
+			</div>
+			<div class="reader-size-control" role="group" aria-label="Text size">
+				<span class="size-label" aria-hidden="true">Aa</span>
+				<button type="button" aria-label="Decrease text size" disabled={sizeIndex <= 0} onclick={() => changeSize(sizes[sizeIndex - 1])}>−</button>
+				<button type="button" class="size-current" aria-label="Reset text size" title="Reset to default" onclick={() => changeSize(1)}>{Math.round(textSize * 100)}%</button>
+				<button type="button" aria-label="Increase text size" disabled={sizeIndex >= sizes.length - 1} onclick={() => changeSize(sizes[sizeIndex + 1])}>+</button>
+			</div>
 		</div>
 		{#if bookmarkStatus}<p class="reading-feedback" role="status">{bookmarkStatus}</p>{/if}
 		{#if article.themes.length}<div class="article-themes" aria-label="Themes">{#each article.themes as theme (theme)}<a href={`/writings?theme=${encodeURIComponent(theme)}`}>{theme}</a>{/each}</div>{/if}

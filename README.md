@@ -76,3 +76,6 @@ Full-text search runs server-side over the existing archive; body text is not co
 
 ## Brand and verification
 The shared Brand component and SVG favicon use a manuscript symbol, while retaining the original wordmark and palette. The old PNG remains a browser fallback. Design tokens live in src/app.css. Use Node 22+ and run pnpm test, pnpm check and pnpm build before release. The regression tests cover recommendation deduplication and image URL handling.
+
+## Editorial identity refinement
+The approved manuscript archive concept is implemented as a simplified, responsive SVG mark with a live serif wordmark and no underline. The archive now uses one full-text search field, collection filters, saved view and a compact sorting control. The article toolbar uses bookmark/focus buttons and incremental text-size controls instead of a native dropdown.

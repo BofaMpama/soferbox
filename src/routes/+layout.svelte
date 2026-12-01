@@ -29,7 +29,7 @@
 
 <svelte:head>
 	<link rel="icon" href={favicon} sizes="any" />
-	<link rel="icon" href="/soferbox-mark.svg" type="image/svg+xml" />
+	<link rel="icon" href="/soferbox-favicon.svg" type="image/svg+xml" />
 	<meta name="theme-color" content="#f2eedf" />
 	<meta name="twitter:card" content="summary_large_image" />
 	<link rel="canonical" href={canonicalUrl} />
