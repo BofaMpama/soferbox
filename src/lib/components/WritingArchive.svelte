@@ -1,6 +1,7 @@
 <script lang="ts">
 	import '$lib/css/homepage.css';
 	import { onMount } from 'svelte';
+	import ArchiveSelect from '$lib/components/ArchiveSelect.svelte';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { readSaved, writingKey } from '$lib/bookmarks';
@@ -123,8 +124,8 @@
 			<button type="button" class="saved-tab" aria-pressed={savedOnly} onclick={() => { savedOnly = !savedOnly; limit = 12; }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4Z"/></svg>Saved</button>
 		</div>
 		<div class="archive-options">
-			{#if themes.length}<label class="archive-select"><span class="visually-hidden">Theme</span><select value={theme} onchange={event => selectTheme(event.currentTarget.value)}><option value="">All themes</option>{#each themes as tag (tag)}<option value={tag}>{tag}</option>{/each}</select></label>{/if}
-			<label class="archive-select"><span class="visually-hidden">Sort writings</span><select bind:value={sortOrder} onchange={() => (limit = 12)}><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="title">Title A–Z</option></select></label>
+			{#if themes.length}<ArchiveSelect label="Theme" value={theme} options={[{value:'',label:'All themes'}, ...themes.map(tag => ({value:tag,label:tag}))]} onchange={selectTheme} />{/if}
+			<ArchiveSelect label="Sort writings" value={sortOrder} options={[{value:'newest',label:'Newest first'},{value:'oldest',label:'Oldest first'},{value:'title',label:'Title A–Z'}]} onchange={(value) => { sortOrder = value; limit = 12; }} />
 		</div>
 	</div>
 </section>

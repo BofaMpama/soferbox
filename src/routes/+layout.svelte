@@ -2,7 +2,6 @@
 	import '../app.css';
 	import { afterNavigate, beforeNavigate } from '$app/navigation';
 	import { page } from '$app/state';
-	import favicon from '$lib/assets/SB-FAVICON.png';
 	import RetroHeader from './RetroHeader.svelte';
 	import Footer from './Footer.svelte';
 	import { dev } from '$app/environment';
@@ -12,7 +11,7 @@
 
 	let { children } = $props();
 	let isNavigating = $state(false);
-	let shareImageUrl = $derived(publicUrl('/SoferBox-OG.jpg'));
+	let shareImageUrl = $derived(publicUrl('/brand/share.png'));
 	let canonicalUrl = $derived(publicUrl(page.url.pathname));
 	let hasArticleShareImage = $derived(
 		/^\/writings\/(?:poems|stories|blogs)\/[^/]+\/?$/.test(page.url.pathname)
@@ -28,8 +27,8 @@
 </script>
 
 <svelte:head>
-	<link rel="icon" href={favicon} sizes="any" />
-	<link rel="icon" href="/soferbox-favicon.svg" type="image/svg+xml" />
+	<link rel="icon" href="/brand/favicon.png" type="image/png" sizes="192x192" />
+	<link rel="apple-touch-icon" href="/brand/favicon.png" />
 	<meta name="theme-color" content="#f2eedf" />
 	<meta name="twitter:card" content="summary_large_image" />
 	<link rel="canonical" href={canonicalUrl} />
@@ -39,9 +38,9 @@
 	{#if !hasArticleShareImage}
 		<meta property="og:image" content={shareImageUrl} />
 		<meta property="og:image:secure_url" content={shareImageUrl} />
-		<meta property="og:image:type" content="image/jpeg" />
-		<meta property="og:image:width" content="1734" />
-		<meta property="og:image:height" content="907" />
+		<meta property="og:image:type" content="image/png" />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
 		<meta property="og:image:alt" content="SoferBox" />
 		<meta name="twitter:image" content={shareImageUrl} />
 		<meta name="twitter:image:alt" content="SoferBox" />

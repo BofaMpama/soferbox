@@ -105,7 +105,7 @@
 		}
 	}
 
-	const fallbackShareImageUrl = $derived(new URL('/SoferBox-OG.jpg', data.canonicalUrl).href);
+	const fallbackShareImageUrl = $derived(new URL('/brand/share.png', data.canonicalUrl).href);
 
 	const articleShareImageUrl = $derived(
 		optimizedImage(article?.coverImage?.url, { width: 1200, height: 630 }) ?? fallbackShareImageUrl
@@ -146,8 +146,8 @@
 		<meta property="article:author" content={authorName} />
 	{/if}
 
-	<meta property="og:image:width" content={article?.coverImage ? "1200" : "1734"} />
-	<meta property="og:image:height" content={article?.coverImage ? "630" : "907"} />
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="630" />
 	<meta property="og:image" content={articleShareImageUrl} />
 	<meta property="og:image:secure_url" content={articleShareImageUrl} />
 	<meta property="og:image:alt" content={article?.coverImage?.alt ?? 'SoferBox'} />

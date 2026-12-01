@@ -126,8 +126,8 @@ button {
 }
 
 :focus-visible {
-	outline: 3px solid var(--red);
-	outline-offset: 4px;
+	outline: 2px solid var(--blue-deep);
+	outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {

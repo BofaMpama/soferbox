@@ -79,3 +79,6 @@ The shared Brand component and SVG favicon use a manuscript symbol, while retain
 
 ## Editorial identity refinement
 The approved manuscript archive concept is implemented as a simplified, responsive SVG mark with a live serif wordmark and no underline. The archive now uses one full-text search field, collection filters, saved view and a compact sorting control. The article toolbar uses bookmark/focus buttons and incremental text-size controls instead of a native dropdown.
+
+## Approved artwork
+`static/brand/approved-master.png` is the source-derived, indexed PNG of the approved reference lockup. `pnpm brand:generate` creates cropped full-color, dark-background, icon, monochrome, favicon and share assets without substituting a font or redrawing the mark. Build and dev commands regenerate them. The dark variant recolors only dark lettering; the monochrome and favicon adapt colors and padding. The source is raster, not an original editable vector, and has been palette-compressed for transfer. Preserve its geometry. The archive uses a shared disclosure-based sort/theme picker with keyboard operation and escape/outside-click dismissal.
