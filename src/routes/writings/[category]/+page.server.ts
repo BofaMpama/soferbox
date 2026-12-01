@@ -1,7 +1,7 @@
 import type { PageServerLoad } from './$types';
 import { requestContentful } from '$lib/contentful';
 import { error } from '@sveltejs/kit';
-import { getAllEntries, getWritingPreview, getFeaturedImage, getThemes, getExcerpt } from '$lib/server/writings';
+import { getAllEntries, getWritingPreview, getWritingCover, getThemes, getExcerpt } from '$lib/server/writings';
 
 export const load: PageServerLoad = async ({ params, setHeaders, url }) => {
 	const fullSearch = (url.searchParams.get('q') ?? '').trim().slice(0, 120);
@@ -34,8 +34,8 @@ export const load: PageServerLoad = async ({ params, setHeaders, url }) => {
 			slug: item.fields.slug as string,
 			publishedDate: item.sys.createdAt,
 			excerpt: getWritingPreview(params.category, item.fields.excerpt, item.fields.body),
-			coverImage: getFeaturedImage(
-				item.fields.coverImage ?? item.fields.cover,
+			coverImage: getWritingCover(
+				item.fields,
 				item.fields.title as string
 			)
 		}))
