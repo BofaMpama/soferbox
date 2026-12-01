@@ -1,6 +1,6 @@
 import type { PageServerLoad } from './$types';
 import { requestContentful } from '$lib/contentful';
-import { getExcerpt, getExcerptLine, getFeaturedImage } from '$lib/server/writings';
+import { getExcerpt, getExcerptLine, getWritingCover } from '$lib/server/writings';
 
 export const load: PageServerLoad = async ({ setHeaders }) => {
 	const [poemResult, storyResult, blogResult] = await Promise.all([
@@ -37,8 +37,8 @@ export const load: PageServerLoad = async ({ setHeaders }) => {
 					return {
 						title: item.fields.title as string,
 						slug: item.fields.slug as string,
-						coverImage: getFeaturedImage(
-							item.fields.coverImage ?? item.fields.cover,
+						coverImage: getWritingCover(
+							item.fields,
 							item.fields.title as string
 						)
 					};
@@ -49,8 +49,8 @@ export const load: PageServerLoad = async ({ setHeaders }) => {
 					title: item.fields.title as string,
 					slug: item.fields.slug as string,
 					excerpt: getExcerpt(item.fields.excerpt),
-					coverImage: getFeaturedImage(
-						item.fields.coverImage ?? item.fields.cover,
+					coverImage: getWritingCover(
+						item.fields,
 						item.fields.title as string
 					)
 				}))

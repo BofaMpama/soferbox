@@ -39,6 +39,8 @@ export function getFeaturedImage(cover: unknown, title: string) {
 	const asset = cover as Asset;
 	const imageUrl = getLocalizedString(asset.fields?.file?.url);
 	if (!imageUrl) return null;
+	const type = getLocalizedString(asset.fields?.file?.contentType);
+	if (type && !type.startsWith('image/')) return null;
 
 	const details = asset.fields.file?.details?.image;
 	return {
@@ -123,4 +125,12 @@ export function getAudioRecording(value: unknown) {
 export function getThemes(value: unknown): string[] {
 	if (!Array.isArray(value)) return [];
 	return [...new Set(value.filter((tag): tag is string => typeof tag === 'string').map(tag => tag.trim()).filter(tag => tag.length > 0 && tag.length <= 60))].slice(0, 20);
+}
+
+export function getWritingCover(fields: { [key: string]: unknown }, title: string) {
+	for (const key of ['featuredImage','featureImage','coverImage','cover']) {
+		const image = getFeaturedImage(fields[key],title);
+		if (image) return image;
+	}
+	return null;
 }

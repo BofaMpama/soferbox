@@ -2,6 +2,7 @@
 <script lang="ts">
 	import '$lib/css/homepage.css';
 	import Comments from '$lib/components/Comments.svelte';
+	import SocialImage from '$lib/components/SocialImage.svelte';
 	import AuthorAudio from '$lib/components/AuthorAudio.svelte';
 	import { readSaved, toggleSaved, writingKey } from '$lib/bookmarks';
 	import type { PageData } from './$types';
@@ -34,16 +35,8 @@
 		textSize = size;
 		try { localStorage.setItem('soferbox:reading-size', String(size)); } catch { /* Optional storage. */ }
 	}
-	const articleSchema = $derived(article ? JSON.stringify({
-		'@context': 'https://schema.org', '@type': 'Article',
-		headline: article.title,
-		description: article.excerpt || article.title,
-		url: data.canonicalUrl,
-		mainEntityOfPage: data.canonicalUrl,
-		author: { '@type': 'Person', name: 'Bofa Mpama' },
-		publisher: { '@type': 'Organization', name: 'SoferBox' },
-		inLanguage: 'en', image: articleShareImageUrl
-	}).replaceAll('<', '\\u003c') : '');
+	const articleSchema = $derived(data.articleSchema);
+	const shareImage = $derived(data.shareImage);
 
 	const authorName = 'Bofa Mpama';
 
@@ -103,11 +96,6 @@
 		}
 	}
 
-	const fallbackShareImageUrl = $derived(new URL('/SoferBox-OG.jpg', data.canonicalUrl).href);
-
-	const articleShareImageUrl = $derived(
-		optimizedImage(article?.coverImage?.url, { width: 1200, height: 630 }) ?? fallbackShareImageUrl
-	);
 </script>
 
 <svelte:head>
@@ -144,15 +132,9 @@
 		<meta property="article:author" content={authorName} />
 	{/if}
 
-	<meta property="og:image:width" content={article?.coverImage ? "1200" : "1734"} />
-	<meta property="og:image:height" content={article?.coverImage ? "630" : "907"} />
-	<meta property="og:image" content={articleShareImageUrl} />
-	<meta property="og:image:secure_url" content={articleShareImageUrl} />
-	<meta property="og:image:alt" content={article?.coverImage?.alt ?? 'SoferBox'} />
-	<meta name="twitter:image" content={articleShareImageUrl} />
-	<meta name="twitter:image:alt" content={article?.coverImage?.alt ?? 'SoferBox'} />
 	<meta property="og:url" content={data.canonicalUrl} />
 </svelte:head>
+<SocialImage image={shareImage} />
 
 <svelte:window onstorage={refreshSaved} onkeydown={(event) => { if (event.key === 'Escape') focusMode = false; }} />
 <main class="article-shell" class:reading-focus={focusMode} style:--reading-scale={textSize}>
@@ -164,9 +146,7 @@
 		<p class="content-notice" role="status">{data.contentError}</p>
 	{:else if article}
 		<time class="article-date" datetime={article.publishedDate}>
-			{new Intl.DateTimeFormat('en', { dateStyle: 'long' }).format(
-				new Date(article.publishedDate)
-			)}
+			{Number.isFinite(Date.parse(article.publishedDate)) ? new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(article.publishedDate)) : ''}
 		</time>
 
 		{#if data.category !== 'poems'}<span class="article-reading-time">{article.readingTime} min read</span>{/if}

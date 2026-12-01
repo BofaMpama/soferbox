@@ -1,7 +1,7 @@
 import type { PageServerLoad } from './$types';
 import { error } from '@sveltejs/kit';
 import { requestContentful } from '$lib/contentful';
-import { getAllEntries, getWritingPreview, getFeaturedImage, getThemes, getExcerpt } from '$lib/server/writings';
+import { getAllEntries, getWritingPreview, getWritingCover, getThemes, getExcerpt } from '$lib/server/writings';
 
 const categories = [
 	['poems', 'poem'],
@@ -35,8 +35,8 @@ export const load: PageServerLoad = async ({ setHeaders, url }) => {
 						slug: item.fields.slug as string,
 						publishedDate: item.sys.createdAt,
 						excerpt: getWritingPreview(category, item.fields.excerpt, item.fields.body),
-						coverImage: getFeaturedImage(
-							item.fields.coverImage ?? item.fields.cover,
+						coverImage: getWritingCover(
+							item.fields,
 							item.fields.title as string
 						)
 					}))
